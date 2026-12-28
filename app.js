@@ -2268,7 +2268,7 @@ if (!keep) applyWeaponPreset(false);
         const subVal = Math.round(parseFloat(st?.subVal) || 0);
         const uptime = (item.defaultUptime === null ? 100 : sanitizeNumber(st?.uptime, 100, 0, 100)) / 100;
         const eff = {
-            atk_add: 0, atk_mult: 1, affinity_pct: 0, elem_add: 0, elem_mult: 1,
+            atk_add: 0, atk_mult: 1, affinity_pct: 0, raw_affinity_pct: 0, uptime, elem_add: 0, elem_mult: 1,
             phy_dam_mult: 1, elem_dam_mult: 1, crit_mult: 0, elem_crit_mult: 0,
             displayLines: [], noteMsg: ''
         };
@@ -2341,6 +2341,7 @@ if (!keep) applyWeaponPreset(false);
         eff.phy_dam_mult = 1 + (phy_dam_mult - 1) * uptime;
         eff.elem_dam_mult = 1 + (elem_dam_mult - 1) * uptime;
         eff.affinity_pct = affinity_pct * uptime;
+        eff.raw_affinity_pct = affinity_pct;
         eff.crit_mult = crit_mult > 1 ? crit_mult : 0;
         eff.elem_crit_mult = elem_crit_mult > 1 ? elem_crit_mult : 0;
 
@@ -2355,6 +2356,39 @@ if (!keep) applyWeaponPreset(false);
         if (affinity_pct !== 0) eff.displayLines.push({ text: `회심률 ${affinity_pct > 0 ? '+' : ''}${affinity_pct}%`, cls: 'text-amber-800' });
 
         return eff;
+    }
+
+    function calcExpectedAffinity(baseAff, conditionalItems) {
+        const clamp = (v) => Math.max(-100, Math.min(100, v));
+        let dist = new Map();
+        dist.set(baseAff, 1);
+
+        for (const item of conditionalItems) {
+            if (!item.aff || item.prob <= 0) continue;
+            const next = new Map();
+            if (item.prob >= 1) {
+                for (const [val, p] of dist.entries()) {
+                    const k = clamp(val + item.aff);
+                    next.set(k, (next.get(k) || 0) + p);
+                }
+            } else {
+                const pOn = item.prob;
+                const pOff = 1 - pOn;
+                for (const [val, p] of dist.entries()) {
+                    const kOff = clamp(val);
+                    const kOn = clamp(val + item.aff);
+                    next.set(kOff, (next.get(kOff) || 0) + p * pOff);
+                    next.set(kOn, (next.get(kOn) || 0) + p * pOn);
+                }
+            }
+            dist = next;
+        }
+
+        let expected = 0;
+        for (const [val, p] of dist.entries()) {
+            expected += clamp(val) * p;
+        }
+        return expected;
     }
 
     function calculateDamage() {
@@ -2430,6 +2464,8 @@ if (!keep) applyWeaponPreset(false);
         }
 
         let skillAff = 0;
+        let alwaysAff = weapon_aff;
+        const conditionalAffList = [];
         let critBaseMult = 1.25;
         let critElemBaseMult = 1.00;
 
@@ -2447,6 +2483,13 @@ if (!keep) applyWeaponPreset(false);
             atk_add += eff.atk_add;
             atk_mult *= eff.atk_mult;
             skillAff += eff.affinity_pct;
+            if (eff.raw_affinity_pct !== 0) {
+                if (eff.uptime >= 1) {
+                    alwaysAff += eff.raw_affinity_pct;
+                } else if (eff.uptime > 0) {
+                    conditionalAffList.push({ aff: eff.raw_affinity_pct, prob: eff.uptime });
+                }
+            }
             elem_add += eff.elem_add;
             elem_mult *= eff.elem_mult;
             phy_dam_mult *= eff.phy_dam_mult;
@@ -2475,7 +2518,7 @@ if (!keep) applyWeaponPreset(false);
             : 0;
 
         const rawTotalAff = weapon_aff + skillAff;
-        const cappedAff = Math.max(-100, Math.min(100, rawTotalAff));
+        const cappedAff = calcExpectedAffinity(alwaysAff, conditionalAffList);
 
         let phy_mv = STATE.context.phy_mv;
         let elem_mv = STATE.context.elem_mv;
