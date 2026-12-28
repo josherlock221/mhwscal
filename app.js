@@ -2270,6 +2270,7 @@ if (!keep) applyWeaponPreset(false);
         const eff = {
             atk_add: 0, atk_mult: 1, affinity_pct: 0, elem_add: 0, elem_mult: 1,
             phy_dam_mult: 1, elem_dam_mult: 1, crit_mult: 0, elem_crit_mult: 0,
+            affinity_full: 0, affinity_uptime: 0,
             displayLines: [], noteMsg: ''
         };
 
@@ -2341,6 +2342,8 @@ if (!keep) applyWeaponPreset(false);
         eff.phy_dam_mult = 1 + (phy_dam_mult - 1) * uptime;
         eff.elem_dam_mult = 1 + (elem_dam_mult - 1) * uptime;
         eff.affinity_pct = affinity_pct * uptime;
+        eff.affinity_full = affinity_pct;
+        eff.affinity_uptime = uptime;
         eff.crit_mult = crit_mult > 1 ? crit_mult : 0;
         eff.elem_crit_mult = elem_crit_mult > 1 ? elem_crit_mult : 0;
 
@@ -2355,6 +2358,34 @@ if (!keep) applyWeaponPreset(false);
         if (affinity_pct !== 0) eff.displayLines.push({ text: `회심률 ${affinity_pct > 0 ? '+' : ''}${affinity_pct}%`, cls: 'text-amber-800' });
 
         return eff;
+    }
+
+    // 업타임이 있는 회심 스킬은 발동/미발동을 나눠 각각 상한(±100%)을 적용한 뒤 평균낸다.
+    // 각 스킬은 서로 독립적으로 발동한다고 가정한다.
+    function computeAffinityStats(baseAff, sources) {
+        let dist = new Map([[baseAff, 1]]);
+        sources.forEach(({ value, uptime }) => {
+            const next = new Map();
+            const add = (aff, prob) => {
+                if (prob <= 0) return;
+                const key = Math.round(aff * 1e6) / 1e6;
+                next.set(key, (next.get(key) || 0) + prob);
+            };
+            dist.forEach((prob, aff) => {
+                add(aff + value, prob * uptime);
+                add(aff, prob * (1 - uptime));
+            });
+            dist = next;
+        });
+
+        let critRate = 0, negRate = 0, maxAff = -Infinity;
+        dist.forEach((prob, aff) => {
+            critRate += prob * Math.min(100, Math.max(0, aff)) / 100;
+            negRate += prob * Math.min(100, Math.max(0, -aff)) / 100;
+            maxAff = Math.max(maxAff, aff);
+        });
+        const average = Math.round((critRate - negRate) * 1000) / 10;
+        return { critRate, negRate, average, maxAff };
     }
 
     function calculateDamage() {
@@ -2430,6 +2461,7 @@ if (!keep) applyWeaponPreset(false);
         }
 
         let skillAff = 0;
+        const affSources = [];
         let critBaseMult = 1.25;
         let critElemBaseMult = 1.00;
 
@@ -2447,6 +2479,7 @@ if (!keep) applyWeaponPreset(false);
             atk_add += eff.atk_add;
             atk_mult *= eff.atk_mult;
             skillAff += eff.affinity_pct;
+            if (eff.affinity_full !== 0) affSources.push({ value: eff.affinity_full, uptime: eff.affinity_uptime });
             elem_add += eff.elem_add;
             elem_mult *= eff.elem_mult;
             phy_dam_mult *= eff.phy_dam_mult;
@@ -2474,8 +2507,8 @@ if (!keep) applyWeaponPreset(false);
                 : (weapon_elem * elem_mult + elem_add))
             : 0;
 
-        const rawTotalAff = weapon_aff + skillAff;
-        const cappedAff = Math.max(-100, Math.min(100, rawTotalAff));
+        const affStats = computeAffinityStats(weapon_aff, affSources);
+        const cappedAff = affStats.average;
 
         let phy_mv = STATE.context.phy_mv;
         let elem_mv = STATE.context.elem_mv;
@@ -2508,11 +2541,12 @@ if (!keep) applyWeaponPreset(false);
 
         const isNegative = cappedAff < 0;
         const isZero = cappedAff === 0;
-        const critRate = Math.abs(cappedAff) / 100;
         const effectiveCritMult = (ignoreCrit || isZero) ? 1 : (isNegative ? 0.75 : critBaseMult);
         const effectiveCritElemMult = (ignoreCrit || isZero || isNegative) ? 1 : critElemBaseMult;
-        const expectedCritMult = 1 + (effectiveCritMult - 1) * critRate;
-        const expectedElemCritMult = 1 + (effectiveCritElemMult - 1) * critRate;
+        const expectedCritMult = ignoreCrit ? 1
+            : 1 + (critBaseMult - 1) * affStats.critRate - 0.25 * affStats.negRate;
+        const expectedElemCritMult = ignoreCrit ? 1
+            : 1 + (critElemBaseMult - 1) * affStats.critRate;
 
         if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent =
             `${isNegative ? '역회심' : '회심'} 보정 ×${effectiveCritMult.toFixed(2)}`;
@@ -2563,7 +2597,7 @@ if (!keep) applyWeaponPreset(false);
         if (getElement('elemModDetail')) getElement('elemModDetail').textContent = glShellMotion ? '(총 속성치/10) ×1.000' : `(총 속성치/10) ×${elemExpectedMod.toFixed(3)}`;
 
         if (getElement('finalAffinityValue')) getElement('finalAffinityValue').textContent = `${cappedAff}%`;
-        if (getElement('rawAffinityNote')) getElement('rawAffinityNote').textContent = rawTotalAff > 100 ? `(실제 ${rawTotalAff}%)` : '(상한 100%)';
+        if (getElement('rawAffinityNote')) getElement('rawAffinityNote').textContent = affStats.maxAff > 100 ? `(발동 시 최대 ${Math.round(affStats.maxAff)}%)` : '(상한 100%)';
         if (getElement('affinityBreakdownText')) getElement('affinityBreakdownText').textContent = `기본 ${weapon_aff}% + 스킬 ${skillAff >= 0 ? '+' : ''}${Math.round(skillAff)}%`;
         if (getElement('affinityProgressBar')) getElement('affinityProgressBar').style.width = `${Math.max(0, Math.min(100, cappedAff))}%`;
 
