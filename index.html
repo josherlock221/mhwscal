@@ -289,7 +289,7 @@
                                     </div>
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
-                                    <div id="baseAffinityValDisplay" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">회심률 +0%</div>
+                                    <div id="critBaseMultDisplay" class="font-mono text-[11px] text-amber-800 font-semibold whitespace-nowrap">회심 보정 ×1.25</div>
                                 </div>
                                 <div class="text-right text-mh-muted text-[11px]">상시</div>
                             </div>
@@ -479,23 +479,7 @@
                             <div class="text-center">수치</div>
                             <div class="text-right">업타임</div>
                         </div>
-                        <div class="divide-y divide-mh-border/60 text-[11px]">
-                            <div class="sector-grid-row px-2 py-1 bg-amber-50/70">
-                                <div class="font-extrabold text-mh-gold">회심</div>
-                                <div class="px-0.5">
-                                    <select id="critEnabled" onchange="calculateDamage()" class="w-full bg-sky-50 text-sky-800 border border-sky-300 rounded px-1 py-0.5 text-center text-[10px] font-bold outline-none cursor-pointer">
-                                        <option value="0">미발동</option>
-                                        <option value="1" selected>발동</option>
-                                        <option value="-1">역회심</option>
-                                    </select>
-                                </div>
-                                <div class="flex flex-col items-center justify-center leading-none">
-                                    <div id="critBaseMultDisplay" class="font-mono text-[11px] text-amber-800 font-semibold whitespace-nowrap">회심 보정 ×1.25</div>
-                                </div>
-                                <div class="text-right text-mh-muted text-[10px]">상시</div>
-                            </div>
-                        </div>
-                        <div id="sectorList_crit" class="divide-y divide-mh-border/60 border-t border-mh-border text-[11px]"></div>
+                        <div id="sectorList_crit" class="divide-y divide-mh-border/60 text-[11px]"></div>
                     </section>
 
                     <!-- [섹터 5] 기타 -->
@@ -1467,7 +1451,6 @@
         },
         skills: Object.create(null),
         context: {
-            critEnabled: 1,
             enrageMultiplier: 1.00,
             phy_hz: 45,
             elem_hz: 0,
@@ -2230,7 +2213,6 @@
         const sharpKey = opts.sharpKey || 'white';
         const wType = opts.wType || 'GS';
         const ammoType = opts.ammoType || '';
-        const critEnabled = opts.critEnabled ?? 1;
         const isActive = opts.isActive ?? false;
 
         let blockAll = false;
@@ -2238,13 +2220,6 @@
         let noteMsg = '';
 
         if (!isActive) return { blockAll, blockElemFlat, noteMsg, warnings };
-
-        const critOnly = rule?.critOnly ?? skill?.critOnly ?? false;
-        if (critOnly && critEnabled !== 1) {
-            blockAll = true;
-            noteMsg = '회심 미발동';
-            warnings.push('회심 발동 시에만 적용');
-        }
 
         const excludeIds = rule?.excludeIds || skill?.excludeIds || null;
         if (!blockAll && Array.isArray(excludeIds) && excludeIds.length > 0) {
@@ -3330,7 +3305,6 @@
         initDefaultItemStates();
         if (getElement('weaponBuffActive')) getElement('weaponBuffActive').value = DB.weaponBuffs.weapons[getElement('weaponType')?.value]?.defaultVal ?? '0';
         if (getElement('weaponBuffActive2')) getElement('weaponBuffActive2').value = DB.weaponBuffs.weapons[getElement('weaponType')?.value]?.extraGroups?.[0]?.defaultVal ?? '0';
-        if (getElement('critEnabled')) getElement('critEnabled').value = '1';
         if (getElement('bgRapidFire')) getElement('bgRapidFire').value = '0';
         if (getElement('bgChaseShot')) getElement('bgChaseShot').value = '0';
         if (getElement('bowCoating')) getElement('bowCoating').value = 'power';
@@ -3370,7 +3344,6 @@
         STATE.weaponBuff.bowCoating = getElement('bowCoating')?.value || 'power';
         STATE.weaponBuff.bowCoatingUptime = sanitizeNumber(getElement('bowCoatingUptime')?.value, 100, 0, 100);
 
-        STATE.context.critEnabled = Number(getElement('critEnabled')?.value ?? 1);
         STATE.context.enrageMultiplier = sanitizeNumber(getElement('enrageMultiplier')?.value, 1.00, 0.80, 1.20);
         STATE.context.phy_hz = sanitizeNumber(getElement('phy_hz')?.value, 0, 0, 200);
         STATE.context.elem_hz = sanitizeNumber(getElement('elem_hz')?.value, 0, 0, 200);
@@ -3449,7 +3422,6 @@
             sharpKey: ctx.sharpKey,
             wType,
             ammoType: ctx.ammoType,
-            critEnabled: ctx.critEnabled,
             isActive: val > 0,
             lvIdx: Math.round(val)
         });
@@ -3556,13 +3528,11 @@
         let skillAff = 0;
         let critBaseMult = 1.25;
         let critElemBaseMult = 1.00;
-        const critMode = STATE.context.critEnabled;
 
         const restrictCtx = {
             elemType,
             sharpKey,
-            ammoType: STATE.context.bgAmmoType,
-            critEnabled: critMode
+            ammoType: STATE.context.bgAmmoType
         };
 
         appState.gameDB.skills.forEach(item => {
@@ -3645,21 +3615,16 @@
         const enrageMult = STATE.context.enrageMultiplier;
         if (getElement('enrageMultDisplay')) getElement('enrageMultDisplay').textContent = `대미지 ×${enrageMult.toFixed(2)}`;
 
-        const effectiveCritMult = (!ignoreCrit && critMode === 1) ? critBaseMult : ((!ignoreCrit && critMode === -1) ? 0.75 : 1.00);
-        const effectiveCritElemMult = (!ignoreCrit && critMode === 1) ? critElemBaseMult : 1.00;
-        if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent = `회심 보정 ×${effectiveCritMult.toFixed(2)}`;
+        const isNegative = cappedAff < 0;
+        const isZero = cappedAff === 0;
+        const critRate = Math.abs(cappedAff) / 100;
+        const effectiveCritMult = (ignoreCrit || isZero) ? 1 : (isNegative ? 0.75 : critBaseMult);
+        const effectiveCritElemMult = (ignoreCrit || isZero || isNegative) ? 1 : critElemBaseMult;
+        const expectedCritMult = 1 + (effectiveCritMult - 1) * critRate;
+        const expectedElemCritMult = 1 + (effectiveCritElemMult - 1) * critRate;
 
-        let expectedCritMult = 1;
-        let expectedElemCritMult = 1;
-        if (!ignoreCrit && critMode === 1) {
-            const p = Math.max(0, cappedAff) / 100;
-            expectedCritMult = effectiveCritMult * p + (1 - p);
-            expectedElemCritMult = effectiveCritElemMult * p + (1 - p);
-        } else if (!ignoreCrit && critMode === -1) {
-            const p = Math.max(0, Math.abs(Math.min(0, cappedAff))) / 100;
-            expectedCritMult = effectiveCritMult * p + (1 - p);
-            expectedElemCritMult = 1;
-        }
+        if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent =
+            `${isNegative ? '역회심' : '회심'} 보정 ×${effectiveCritMult.toFixed(2)}`;
 
         const physBaseMod = phy_sharp_mult * phy_dam_mult;
         const elemBaseMod = elem_sharp_mult * elem_dam_mult;
@@ -3740,7 +3705,6 @@
             bgChaseShot: STATE.weaponBuff.bgChaseShot,
             bowCoating: STATE.weaponBuff.bowCoating,
             bowCoatingUptime: STATE.weaponBuff.bowCoatingUptime,
-            critEnabled: STATE.context.critEnabled,
             enrageMultiplier: STATE.context.enrageMultiplier,
             phy_hz: STATE.context.phy_hz,
             elem_hz: STATE.context.elem_hz,
@@ -3804,7 +3768,6 @@
         if (getElement('weaponBuffUptime') && snap.weaponBuffUptime !== undefined) getElement('weaponBuffUptime').value = snap.weaponBuffUptime;
         if (getElement('weaponBuffActive2') && snap.weaponBuff2 !== undefined) getElement('weaponBuffActive2').value = snap.weaponBuff2;
         if (getElement('weaponBuffUptime2') && snap.weaponBuffUptime2 !== undefined) getElement('weaponBuffUptime2').value = snap.weaponBuffUptime2;
-        if (getElement('critEnabled') && snap.critEnabled !== undefined) getElement('critEnabled').value = snap.critEnabled;
         if (getElement('enrageMultiplier') && snap.enrageMultiplier !== undefined) getElement('enrageMultiplier').value = Number(snap.enrageMultiplier).toFixed(2);
         if (getElement('phy_hz') && snap.phy_hz !== undefined) getElement('phy_hz').value = snap.phy_hz;
         if (getElement('elem_hz') && snap.elem_hz !== undefined) getElement('elem_hz').value = snap.elem_hz;
