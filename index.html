@@ -94,63 +94,33 @@
         input[type="number"]::-webkit-outer-spin-button {
             opacity: 0.6;
         }
-
-        html.dark .bg-white { background-color: #0f172a !important; }
-        html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92) !important; }
-        html.dark .bg-slate-50,
-        html.dark .bg-slate-50\/70 { background-color: #1e293b !important; }
-        html.dark .bg-slate-100 { background-color: #1e293b !important; }
-        html.dark .bg-amber-50,
-        html.dark .bg-amber-50\/70 { background-color: rgba(120, 53, 15, 0.25) !important; }
-        html.dark .bg-amber-100 { background-color: rgba(180, 83, 9, 0.28) !important; }
-        html.dark .bg-sky-50 { background-color: rgba(12, 74, 110, 0.35) !important; }
-        html.dark .bg-sky-100 { background-color: rgba(3, 105, 161, 0.3) !important; }
-        html.dark .bg-red-50 { background-color: rgba(127, 29, 29, 0.3) !important; }
-        html.dark .bg-blue-50 { background-color: rgba(30, 58, 138, 0.3) !important; }
-        html.dark .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.3) !important; }
-        html.dark .bg-yellow-50 { background-color: rgba(113, 63, 18, 0.3) !important; }
-        html.dark .bg-orange-50 { background-color: rgba(124, 45, 18, 0.3) !important; }
-        html.dark .bg-purple-50 { background-color: rgba(88, 28, 135, 0.3) !important; }
-
-        html.dark .text-slate-900 { color: #f8fafc !important; }
-        html.dark .text-slate-800 { color: #e2e8f0 !important; }
-        html.dark .text-slate-700 { color: #cbd5e1 !important; }
-        html.dark .text-slate-500 { color: #94a3b8 !important; }
-        html.dark .text-mh-gold { color: #f59e0b !important; }
-        html.dark .text-amber-900 { color: #fde68a !important; }
-        html.dark .text-amber-800 { color: #fcd34d !important; }
-        html.dark .text-amber-700 { color: #fbbf24 !important; }
-        html.dark .text-sky-900 { color: #e0f2fe !important; }
-        html.dark .text-sky-800 { color: #7dd3fc !important; }
-        html.dark .text-sky-700 { color: #38bdf8 !important; }
-        html.dark .text-cyan-800 { color: #22d3ee !important; }
-        html.dark .text-red-700 { color: #f87171 !important; }
-        html.dark .text-red-600 { color: #fb7185 !important; }
-        html.dark .text-blue-700 { color: #60a5fa !important; }
-        html.dark .text-emerald-700 { color: #34d399 !important; }
-        html.dark .text-purple-700 { color: #c084fc !important; }
-        html.dark .text-orange-700 { color: #fb923c !important; }
-
-        html.dark .border-slate-200,
-        html.dark .border-slate-200\/80,
-        html.dark .border-slate-300 { border-color: #334155 !important; }
-        html.dark .border-amber-200,
-        html.dark .border-amber-300,
-        html.dark .border-amber-400 { border-color: rgba(245, 158, 11, 0.45) !important; }
-        html.dark .border-sky-300 { border-color: rgba(56, 189, 248, 0.45) !important; }
-        html.dark .border-red-300 { border-color: rgba(248, 113, 113, 0.45) !important; }
-        html.dark .border-blue-300 { border-color: rgba(96, 165, 250, 0.45) !important; }
-        html.dark .border-emerald-300 { border-color: rgba(52, 211, 153, 0.45) !important; }
-        html.dark .border-yellow-300 { border-color: rgba(250, 204, 21, 0.45) !important; }
-        html.dark .border-orange-300 { border-color: rgba(251, 146, 60, 0.45) !important; }
-        html.dark .border-purple-300 { border-color: rgba(192, 132, 252, 0.45) !important; }
-        html.dark .bg-slate-200 { background-color: #334155 !important; }
         html.dark select option {
             background-color: #0f172a;
             color: #f1f5f9;
         }
         html.dark .shadow-gold-glow {
             box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.18);
+        }
+    </style>
+    <style type="text/tailwindcss">
+        @layer components {
+            .ctrl {
+                @apply w-full rounded border border-mh-border px-1 py-1 text-center font-bold outline-none transition
+                       bg-white text-slate-700 dark:bg-slate-900 dark:text-slate-300;
+            }
+            .ctrl-locked {
+                @apply w-full rounded border border-mh-border px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed
+                       bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400;
+            }
+            .ctrl-idle {
+                @apply bg-white border-mh-border text-slate-700 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300;
+            }
+            .ctrl-active-sky {
+                @apply bg-sky-50 border-sky-300 text-sky-800 dark:bg-sky-900/40 dark:border-sky-500/50 dark:text-sky-300;
+            }
+            .ctrl-active-amber {
+                @apply bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-900/30 dark:border-amber-500/50 dark:text-amber-200;
+            }
         }
     </style>
 </head>
@@ -1195,12 +1165,12 @@
     const SHARPNESS_DATA = Object.assign({}, DB.sharpness.base, DB.sharpness.special);
 
     const ELEMENT_STYLE_DATA = {
-        '': { name: '', selectCls: 'bg-white border-mh-border text-slate-700' },
-        fire: { name: '불', selectCls: 'bg-red-50 border-red-300 text-red-700' },
-        water: { name: '물', selectCls: 'bg-blue-50 border-blue-300 text-blue-700' },
-        thunder: { name: '번개', selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800' },
-        ice: { name: '얼음', selectCls: 'bg-sky-50 border-sky-300 text-sky-700' },
-        dragon: { name: '용', selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
+        '': { name: '', selectCls: 'bg-white border-mh-border text-slate-700 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300' },
+        fire: { name: '불', selectCls: 'bg-red-50 border-red-300 text-red-700 dark:bg-red-900/30 dark:border-red-500/50 dark:text-red-300' },
+        water: { name: '물', selectCls: 'bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-900/30 dark:border-blue-500/50 dark:text-blue-300' },
+        thunder: { name: '번개', selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800 dark:bg-yellow-900/30 dark:border-yellow-500/50 dark:text-amber-300' },
+        ice: { name: '얼음', selectCls: 'bg-sky-50 border-sky-300 text-sky-700 dark:bg-sky-900/30 dark:border-sky-500/50 dark:text-sky-300' },
+        dragon: { name: '용', selectCls: 'bg-purple-50 border-purple-300 text-purple-700 dark:bg-purple-900/30 dark:border-purple-500/50 dark:text-purple-300' }
     };
 
     function applyElementSelectStyle(el, elemKey, extraCls = '') {
@@ -1520,27 +1490,61 @@
     const appState = {
         gameDB: null,
         itemStates: STATE.skills,
-        hideAllNonMeta: false,
-        lastCalculatedResult: null,
         snapshots: { A: null, B: null },
         settingPresets: [],
-        toastTimer: null,
-        autoSaveTimer: null
+        hideAllNonMeta: false,
+        lastCalculatedResult: null,
+        autoSaveTimer: null,
+        toastTimer: null
     };
 
-    function getActiveSkillLabels(wType, itemStates) {
+    const MONSTER_PRESETS = [];
+    const monsterDataMeta = { initialized: false, source: 'empty', count: 0, error: '' };
+    const externalDataMeta = {
+        loading: false,
+        skills: { initialized: false, source: 'empty', count: 0, error: '' },
+        monsters: monsterDataMeta,
+        weaponSkills: { initialized: false, source: 'empty', count: 0, error: '' },
+        weaponMechanics: { initialized: false, source: 'empty', count: 0, error: '' },
+        glShell: { initialized: false, source: 'empty', count: 0, error: '' },
+        ammo: { initialized: false, source: 'empty', count: 0, error: '' },
+        arrow: { initialized: false, source: 'empty', count: 0, error: '' },
+        artian: { initialized: false, source: 'empty', count: 0, error: '' }
+    };
+    let pendingMonsterRestore = null;
+    let pendingSkillStatesRestore = null;
+
+    function getActiveSkillLabels(wType, itemStates, opts = {}) {
+        const { includeUptime = false, detail = false } = opts;
         const labels = [];
         (appState.gameDB?.skills || DB.skills || []).forEach(item => {
             if (item.type === 'ref' || !isSkillAvailableForWeapon(item, wType)) return;
             const st = itemStates?.[item.id];
             if (!st || (parseFloat(st.val) || 0) <= 0) return;
+
+            let label = '';
             if (item.type === 'number') {
-                labels.push(`${item.name} ${st.val}`);
-                return;
+                label = `${item.name} ${st.val}`;
+            } else if (item.type === 'toggle') {
+                label = item.name;
+            } else {
+                const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
+                const lvLabel = item.levels[lvIdx]?.label ?? st.val;
+                if (detail && item.type === 'dual') {
+                    const subLabel = item.subOptions?.[Math.round(st.subVal || 0)] ?? '';
+                    label = subLabel ? `${item.name} ${lvLabel}/${subLabel}` : `${item.name} ${lvLabel}`;
+                } else if (detail && item.type === 'select') {
+                    label = `${item.name}(${lvLabel})`;
+                } else {
+                    label = `${item.name} ${lvLabel}`;
+                }
             }
-            const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
-            const lvLabel = item.levels[lvIdx]?.label ?? st.val;
-            labels.push(item.type === 'toggle' ? item.name : `${item.name} ${lvLabel}`);
+
+            if (includeUptime) {
+                const up = item.defaultUptime === null ? 100 : sanitizeNumber(st.uptime, 100, 0, 100);
+                if (up < 100) label += `(${Math.round(up)}%)`;
+            }
+            labels.push(label);
         });
         return labels;
     }
@@ -1699,82 +1703,21 @@
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
-    const MONSTER_PRESETS = [];
-
-    const externalDataMeta = {
-        loading: true,
-        sharpness: { source: 'builtin', count: Object.keys(SHARPNESS_DATA).length, error: '', initialized: true },
-        skills: { source: 'empty', count: 0, error: '', initialized: false },
-        monsters: { source: 'empty', count: 0, error: '', initialized: false },
-        weaponMechanics: { source: 'reserved', count: 0, error: '', initialized: false },
-        weaponSkills: { source: 'empty', count: 0, error: '', initialized: false },
-        glShell: { source: 'empty', count: 0, error: '', initialized: false },
-        ammo: { source: 'empty', count: 0, error: '', initialized: false },
-        arrow: { source: 'empty', count: 0, error: '', initialized: false },
-        artian: { source: 'empty', count: 0, error: '', initialized: false }
-    };
-    const monsterDataMeta = externalDataMeta.monsters;
-
-    let pendingSkillStatesRestore = null;
-    let pendingMonsterRestore = null;
-
-    function getMonsterSourceLabel() {
-        const src = monsterDataMeta.source;
-        if (src === 'csv') return 'CSV';
-        if (src === 'loader') return '로더';
-        if (src === 'empty') return '미로드';
-        return '내장';
-    }
-
-    async function fetchCsvText(url) {
-        if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-            return { ok: false, reason: '로컬 file:// 환경', text: '' };
-        }
-        try {
-            const res = await fetch(url, { cache: 'no-store' });
-            if (res.ok) {
-                const text = decodeCsvBuffer(await res.arrayBuffer());
-                return { ok: true, reason: '', text, url };
-            }
-            return { ok: false, reason: `HTTP ${res.status}`, text: '' };
-        } catch (e) {
-            return { ok: false, reason: e?.message || 'network', text: '' };
-        }
-    }
-
-    function updateMonsterStatusBadge(customMsg = '') {
-        const el = getElement(MONSTER_DOM.statusText);
-        if (!el) return;
-        el.title = `외부 데이터 경로: ${MONSTER_CSV_URL}`;
-        if (customMsg) {
-            el.textContent = customMsg;
-            return;
-        }
-        const base = getMonsterSourceLabel();
-        if (!STATE.context.monsterName) {
-            el.textContent = `${base} · 직접 입력`;
-        } else if (STATE.context.hitzoneManualOverride) {
-            el.textContent = `${base} · 수동 수정`;
-        } else {
-            el.textContent = base;
-        }
-    }
-
+    const CSV_REGISTRY = [
+        { key: 'skills', label: '스킬', url: DATA_CSV_URLS.skills, unit: '개', load: (f) => loadSkillsData(f) },
+        { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종', load: (f) => loadMonsterData(f) },
+        { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건', load: (f) => loadWeaponSkillsCsv(f) },
+        { key: 'weaponMechanics', label: '무기강화', url: DATA_CSV_URLS.weaponMechanics, unit: '종', load: (f) => loadWeaponMechanicsCsv(f) },
+        { key: 'glShell', label: '건랜스포격', url: DATA_CSV_URLS.glShell, unit: '건', load: (f) => loadGlShellCsv(f) },
+        { key: 'ammo', label: '탄종', url: DATA_CSV_URLS.ammo, unit: '건', load: (f) => loadAmmoCsv(f) },
+        { key: 'arrow', label: '화살', url: DATA_CSV_URLS.arrow, unit: '건', load: (f) => loadArrowCsv(f) },
+        { key: 'artian', label: '아티어', url: DATA_CSV_URLS.artian, unit: '건', load: (f) => loadArtianCsv(f) }
+    ];
     function updateDataSourceStatusUI() {
         const btn = getElement('dataSourceStatusBtn');
         if (!btn) return;
-        const targets = [
-            { key: 'skills', label: '스킬', url: DATA_CSV_URLS.skills, unit: '개' },
-            { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종' },
-            { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건' },
-            { key: 'weaponMechanics', label: '무기강화', url: DATA_CSV_URLS.weaponMechanics, unit: '종' },
-            { key: 'glShell', label: '건랜스포격', url: DATA_CSV_URLS.glShell, unit: '건' },
-            { key: 'ammo', label: '탄종', url: DATA_CSV_URLS.ammo, unit: '건' },
-            { key: 'arrow', label: '화살', url: DATA_CSV_URLS.arrow, unit: '건' },
-            { key: 'artian', label: '아티어', url: DATA_CSV_URLS.artian, unit: '건' }
-        ];
-        const loadedCount = targets.filter(t => externalDataMeta[t.key]?.source === 'csv' || externalDataMeta[t.key]?.source === 'loader').length;
-        const summaryLines = targets.map(t => {
+        const loadedCount = CSV_REGISTRY.filter(t => externalDataMeta[t.key]?.source === 'csv' || externalDataMeta[t.key]?.source === 'loader').length;
+        const summaryLines = CSV_REGISTRY.map(t => {
             const m = externalDataMeta[t.key] || { source: 'empty', count: 0, error: '' };
             const srcName = m.source === 'csv' ? 'CSV' : (m.source === 'loader' ? '로더' : (m.source === 'empty' ? '미로드' : '내장'));
             const errNote = m.error ? ` (${m.error})` : '';
@@ -1785,14 +1728,14 @@
         if (externalDataMeta.loading) {
             btn.textContent = 'CSV 로딩 중...';
             btn.className = 'px-2.5 py-1.5 text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-300 rounded-lg transition whitespace-nowrap';
-        } else if (loadedCount === targets.length) {
-            btn.textContent = `CSV ${loadedCount}/${targets.length}`;
+        } else if (loadedCount === CSV_REGISTRY.length) {
+            btn.textContent = `CSV ${loadedCount}/${CSV_REGISTRY.length}`;
             btn.className = 'px-2.5 py-1.5 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg transition whitespace-nowrap';
         } else if (loadedCount > 0) {
-            btn.textContent = `CSV ${loadedCount}/${targets.length}`;
+            btn.textContent = `CSV ${loadedCount}/${CSV_REGISTRY.length}`;
             btn.className = 'px-2.5 py-1.5 text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg transition whitespace-nowrap';
         } else {
-            const firstErr = targets.map(t => externalDataMeta[t.key]?.error).find(Boolean);
+            const firstErr = CSV_REGISTRY.map(t => externalDataMeta[t.key]?.error).find(Boolean);
             btn.textContent = location.protocol === 'file:' ? '로컬(file://)' : '내장 데이터';
             if (firstErr) btn.title = `${btn.title}\n최근 오류: ${firstErr}`;
             btn.className = 'px-2.5 py-1.5 text-[11px] font-bold bg-mh-bg hover:bg-mh-cardHover text-mh-muted border border-mh-border rounded-lg transition whitespace-nowrap';
@@ -1809,6 +1752,22 @@
             }
         }
         return utf8Text;
+    }
+
+    async function fetchCsvText(url) {
+        if (location.protocol === 'file:') {
+            return { ok: false, reason: 'file:// 프로토콜', url };
+        }
+        try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) {
+                return { ok: false, reason: `HTTP ${res.status}`, url: res.url || url };
+            }
+            const buffer = await res.arrayBuffer();
+            return { ok: true, text: decodeCsvBuffer(buffer), url: res.url || url };
+        } catch (err) {
+            return { ok: false, reason: err?.message || '네트워크 오류', url };
+        }
     }
 
     function parseCsvLine(line) {
@@ -1843,18 +1802,19 @@
         return String(s || '').trim().toLowerCase().replace(/[\s_\-()\[\]·/]+/g, '');
     }
 
-    function mapCsvHeaders(firstRowCols, aliasMap) {
-        const normalized = firstRowCols.map(normalizeCsvHeader);
-        const colIdx = {};
-        let hasHeader = false;
-        Object.entries(aliasMap).forEach(([key, aliases]) => {
-            const idx = normalized.findIndex(c => aliases.includes(c));
-            if (idx !== -1) {
-                colIdx[key] = idx;
-                hasHeader = true;
+    function readCsv(csvText) {
+        const lines = splitCsvLines(csvText);
+        if (lines.length === 0) return { keys: [], rows: [] };
+        const keys = parseCsvLine(lines[0]).map(normalizeCsvHeader);
+        const rows = lines.slice(1).map(line => {
+            const cols = parseCsvLine(line);
+            const obj = {};
+            for (let i = 0; i < keys.length; i++) {
+                obj[keys[i]] = cols[i] ?? '';
             }
+            return obj;
         });
-        return { colIdx, hasHeader };
+        return { keys, rows };
     }
 
     function parseCsvNumber(raw, fallback = undefined) {
@@ -1995,63 +1955,25 @@
     }
 
     function parseSkillsCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return null;
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            sector:        ['sector'],
-            id:            ['id'],
-            name:          ['name'],
-            cond:          ['cond'],
-            condName:      ['condname'],
-            subCond:       ['subcond'],
-            subCondName:   ['subcondname'],
-            weapons:       ['weapons'],
-            atk_mult:      ['atkmult'],
-            atk_add:       ['atkadd'],
-            elem_mult:     ['elemmult'],
-            elem_add:      ['elemadd'],
-            affinity_pct:  ['affinitypct'],
-            crit_mult:     ['critmult'],
-            elem_crit_mult:['elemcritmult'],
-            phy_dam_mult:  ['phydammult'],
-            elem_dam_mult: ['elemdammult'],
-            elemAddReq:    ['elemaddreq'],
-            sharpnessReq:  ['sharpreq', 'sharpnessreq'],
-            ammoReq:       ['ammoreq'],
-            excludeId:     ['excludeid'],
-            critOnly:      ['critonly'],
-            inputRule:     ['inputrule'],
-            note:          ['note']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || (colIdx.id === undefined && colIdx.name === undefined)) {
-            console.warn('[MHWs Calc] data/skills.csv 헤더에서 스킬 id 또는 name 컬럼을 찾지 못했습니다.');
+        const { keys, rows: rawRows } = readCsv(csvText);
+        if (rawRows.length === 0 || (!keys.includes('id') && !keys.includes('name'))) {
+            if (keys.length > 0) console.warn('[MHWs Calc] data/skills.csv 헤더에서 스킬 id 또는 name 컬럼을 찾지 못했습니다.');
             return null;
         }
 
-        const isRuleSchema = (
-            colIdx.cond !== undefined ||
-            colIdx.elemAddReq !== undefined ||
-            colIdx.sharpnessReq !== undefined ||
-            colIdx.excludeId !== undefined ||
-            colIdx.critOnly !== undefined ||
-            colIdx.inputRule !== undefined
-        );
-
+        const isRuleSchema = ['cond', 'elemaddreq', 'sharpreq', 'excludeid', 'critonly', 'inputrule'].some(k => keys.includes(k));
         const rows = [];
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const id = colIdx.id !== undefined ? (cols[colIdx.id] || '').trim() : '';
-            const name = colIdx.name !== undefined ? (cols[colIdx.name] || '').trim() : '';
+
+        for (const r of rawRows) {
+            const id = String(r.id || '').trim();
+            const name = String(r.name || '').trim();
             if (!id && !name) continue;
 
-            const condRaw = colIdx.cond !== undefined ? (cols[colIdx.cond] || '').trim() : '';
-            const condNameRaw = colIdx.condName !== undefined ? (cols[colIdx.condName] || '').trim() : '';
+            const condRaw = String(r.cond || '').trim();
             if (isRuleSchema && !condRaw) continue;
 
-            const sectorRaw = colIdx.sector !== undefined ? normalizeCsvHeader(cols[colIdx.sector]) : '';
+            const condNameRaw = String(r.condname || '').trim();
+            const sectorRaw = normalizeCsvHeader(r.sector);
 
             rows.push({
                 isRuleSchema,
@@ -2060,25 +1982,25 @@
                 sector: SKILL_SECTOR_ALIAS[sectorRaw] || undefined,
                 condRaw,
                 condName: condNameRaw || condRaw,
-                subCondRaw: colIdx.subCond !== undefined ? (cols[colIdx.subCond] || '').trim() : '',
-                subCondName: colIdx.subCondName !== undefined ? (cols[colIdx.subCondName] || '').trim() : '',
-                weaponsRaw: colIdx.weapons !== undefined ? (cols[colIdx.weapons] || '').trim() : '',
-                atk_add: colIdx.atk_add !== undefined ? parseCsvArrayOrNumber(cols[colIdx.atk_add]) : null,
-                atk_mult: colIdx.atk_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.atk_mult]) : null,
-                affinity_pct: colIdx.affinity_pct !== undefined ? parseCsvArrayOrNumber(cols[colIdx.affinity_pct]) : null,
-                elem_add: colIdx.elem_add !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_add]) : null,
-                elem_mult: colIdx.elem_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_mult]) : null,
-                crit_mult: colIdx.crit_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.crit_mult]) : null,
-                elem_crit_mult: colIdx.elem_crit_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_crit_mult]) : null,
-                phy_dam_mult: colIdx.phy_dam_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.phy_dam_mult]) : null,
-                elem_dam_mult: colIdx.elem_dam_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_dam_mult]) : null,
-                elemAddReq: colIdx.elemAddReq !== undefined ? parseCsvTokenList(cols[colIdx.elemAddReq]) : null,
-                sharpnessReq: colIdx.sharpnessReq !== undefined ? parseCsvTokenList(cols[colIdx.sharpnessReq], resolveSharpnessKey) : null,
-                ammoReq: colIdx.ammoReq !== undefined ? parseCsvTokenList(cols[colIdx.ammoReq]) : null,
-                excludeIds: colIdx.excludeId !== undefined ? parseCsvTokenList(cols[colIdx.excludeId], (t) => String(t || '').trim()) : null,
-                critOnly: colIdx.critOnly !== undefined ? Boolean(parseCsvBoolean(cols[colIdx.critOnly])) : false,
-                inputRule: colIdx.inputRule !== undefined ? parseInputRule(cols[colIdx.inputRule]) : null,
-                note: colIdx.note !== undefined ? (cols[colIdx.note] || '').trim() : ''
+                subCondRaw: String(r.subcond || '').trim(),
+                subCondName: String(r.subcondname || '').trim(),
+                weaponsRaw: String(r.weapons || '').trim(),
+                atk_add: parseCsvArrayOrNumber(r.atkadd),
+                atk_mult: parseCsvArrayOrNumber(r.atkmult),
+                affinity_pct: parseCsvArrayOrNumber(r.affinitypct),
+                elem_add: parseCsvArrayOrNumber(r.elemadd),
+                elem_mult: parseCsvArrayOrNumber(r.elemmult),
+                crit_mult: parseCsvArrayOrNumber(r.critmult),
+                elem_crit_mult: parseCsvArrayOrNumber(r.elemcritmult),
+                phy_dam_mult: parseCsvArrayOrNumber(r.phydammult),
+                elem_dam_mult: parseCsvArrayOrNumber(r.elemdammult),
+                elemAddReq: parseCsvTokenList(r.elemaddreq),
+                sharpnessReq: parseCsvTokenList(r.sharpreq, resolveSharpnessKey),
+                ammoReq: parseCsvTokenList(r.ammoreq),
+                excludeIds: parseCsvTokenList(r.excludeid, (t) => String(t || '').trim()),
+                critOnly: Boolean(parseCsvBoolean(r.critonly)),
+                inputRule: parseInputRule(r.inputrule),
+                note: String(r.note || '').trim()
             });
         }
 
@@ -2444,30 +2366,17 @@
     let WEAPON_SKILL_MAP = {};
 
     function parseWeaponSkillsCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return {};
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('weapon') || !keys.includes('skill')) return {};
 
-        const rows = lines.map(parseCsvLine);
-        const headerNorm = rows[0].map(normalizeCsvHeader);
         const map = {};
-
-        const wIdx = headerNorm.findIndex(h => ['weapon', '무기', '무기종류'].includes(h));
-        const sIdx = headerNorm.findIndex(h => ['skill', 'skillname', '스킬', '스킬명'].includes(h));
-        const eIdx = headerNorm.findIndex(h => ['enabled', 'active', 'allowed', '활성', '사용'].includes(h));
-
-        if (wIdx !== -1 && sIdx !== -1) {
-            for (let r = 1; r < rows.length; r++) {
-                const cols = rows[r];
-                const wCode = normalizeWeaponCode(cols[wIdx]);
-                const skillName = String(cols[sIdx] || '').trim();
-                if (!wCode || !skillName) continue;
-                if (eIdx !== -1) {
-                    const enabled = parseCsvBoolean(cols[eIdx]);
-                    if (enabled === false) continue;
-                }
-                if (!map[wCode]) map[wCode] = new Set();
-                map[wCode].add(skillName);
-            }
+        for (const r of rows) {
+            const wCode = normalizeWeaponCode(r.weapon);
+            const skillName = String(r.skill || '').trim();
+            if (!wCode || !skillName) continue;
+            if (keys.includes('enabled') && parseCsvBoolean(r.enabled) === false) continue;
+            if (!map[wCode]) map[wCode] = new Set();
+            map[wCode].add(skillName);
         }
         return map;
     }
@@ -2513,40 +2422,23 @@
     }
 
     function parseWeaponMechanicsCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return {};
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            id:            ['id'],
-            weapon:        ['weapons'],
-            label:         ['name'],
-            value:         ['cond'],
-            optLabel:      ['condname'],
-            atk_mult:      ['atkmult'],
-            atk_add:       ['atkadd'],
-            elem_mult:     ['elemmult'],
-            elem_dam_mult: ['elemdammult'],
-            phy_dam_mult:  ['phydammult']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || colIdx.weapon === undefined || colIdx.value === undefined) return {};
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('weapons') || !keys.includes('cond')) return {};
 
         const result = {};
         const groupMaps = {};
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const wCode = normalizeWeaponCode(cols[colIdx.weapon]);
-            const value = String(cols[colIdx.value] || '').trim();
+        for (const r of rows) {
+            const wCode = normalizeWeaponCode(r.weapons);
+            const value = String(r.cond || '').trim();
             if (!wCode || !value) continue;
 
-            const groupId = colIdx.id !== undefined ? String(cols[colIdx.id] || '').trim() : 'default';
-            const groupLabel = colIdx.label !== undefined ? String(cols[colIdx.label] || '').trim() : '무기 강화';
-            const optLabel = colIdx.optLabel !== undefined ? String(cols[colIdx.optLabel] || '').trim() : value;
+            const groupId = String(r.id || '').trim() || 'default';
+            const groupLabel = String(r.name || '').trim() || '무기 강화';
+            const optLabel = String(r.condname || '').trim() || value;
 
             if (!groupMaps[wCode]) groupMaps[wCode] = {};
             if (!groupMaps[wCode][groupId]) {
-                const group = { id: groupId, label: groupLabel || '무기 강화', defaultVal: value, options: [] };
+                const group = { id: groupId, label: groupLabel, defaultVal: value, options: [] };
                 groupMaps[wCode][groupId] = group;
                 if (!result[wCode]) {
                     result[wCode] = group;
@@ -2557,12 +2449,12 @@
             }
             groupMaps[wCode][groupId].options.push({
                 value,
-                label: optLabel || value,
-                atk_mult: colIdx.atk_mult !== undefined ? (parseCsvNumber(cols[colIdx.atk_mult], 1) ?? 1) : 1,
-                atk_add: colIdx.atk_add !== undefined ? (parseCsvNumber(cols[colIdx.atk_add], 0) ?? 0) : 0,
-                elem_mult: colIdx.elem_mult !== undefined ? (parseCsvNumber(cols[colIdx.elem_mult], 1) ?? 1) : 1,
-                elem_dam_mult: colIdx.elem_dam_mult !== undefined ? (parseCsvNumber(cols[colIdx.elem_dam_mult], 1) ?? 1) : 1,
-                phy_dam_mult: colIdx.phy_dam_mult !== undefined ? (parseCsvNumber(cols[colIdx.phy_dam_mult], 1) ?? 1) : 1
+                label: optLabel,
+                atk_mult: parseCsvNumber(r.atkmult, 1) ?? 1,
+                atk_add: parseCsvNumber(r.atkadd, 0) ?? 0,
+                elem_mult: parseCsvNumber(r.elemmult, 1) ?? 1,
+                elem_dam_mult: parseCsvNumber(r.elemdammult, 1) ?? 1,
+                phy_dam_mult: parseCsvNumber(r.phydammult, 1) ?? 1
             });
         }
         return result;
@@ -2576,25 +2468,8 @@
     }
 
     function parseGlShellCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return { table: {}, typeLabels: {}, powerLabels: {}, count: 0 };
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            id:             ['id'],
-            shellType:      ['shelltype'],
-            shellTypeName:  ['shelltypename'],
-            shellPower:     ['shellpower'],
-            shellPowerName: ['shellpowername'],
-            motionName:     ['motionname'],
-            phy_mv:         ['phymv'],
-            elemType:       ['elemtype'],
-            elemVal:        ['elemval'],
-            hits:           ['hits'],
-            ignorePhyHz:    ['ignorephyhz']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || colIdx.shellType === undefined || colIdx.shellPower === undefined) {
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('shelltype') || !keys.includes('shellpower')) {
             return { table: {}, typeLabels: {}, powerLabels: {}, count: 0 };
         }
 
@@ -2603,30 +2478,25 @@
         const powerLabels = {};
         let count = 0;
 
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const sType = String(cols[colIdx.shellType] || '').trim();
-            const sPower = String(cols[colIdx.shellPower] || '').trim();
+        for (const r of rows) {
+            const sType = String(r.shelltype || '').trim();
+            const sPower = String(r.shellpower || '').trim();
             if (!sType || !sPower) continue;
 
-            if (colIdx.shellTypeName !== undefined && cols[colIdx.shellTypeName]) {
-                typeLabels[sType] = String(cols[colIdx.shellTypeName]).trim();
-            }
-            if (colIdx.shellPowerName !== undefined && cols[colIdx.shellPowerName]) {
-                powerLabels[sPower] = String(cols[colIdx.shellPowerName]).trim();
-            }
+            if (r.shelltypename) typeLabels[sType] = String(r.shelltypename).trim();
+            if (r.shellpowername) powerLabels[sPower] = String(r.shellpowername).trim();
 
             if (!table[sType]) table[sType] = {};
             if (!table[sType][sPower]) table[sType][sPower] = [];
 
             table[sType][sPower].push({
-                id: colIdx.id !== undefined ? String(cols[colIdx.id] || '').trim() : `GL_sh_${count + 1}`,
-                name: colIdx.motionName !== undefined ? String(cols[colIdx.motionName] || '').trim() : '',
-                phy_mv: colIdx.phy_mv !== undefined ? (parseCsvNumber(cols[colIdx.phy_mv], 0) ?? 0) : 0,
-                elemType: colIdx.elemType !== undefined ? (String(cols[colIdx.elemType] || '').trim() || 'fire') : 'fire',
-                elemVal: colIdx.elemVal !== undefined ? (parseCsvNumber(cols[colIdx.elemVal], 0) ?? 0) : 0,
-                hits: colIdx.hits !== undefined ? (parseCsvNumber(cols[colIdx.hits], 1) ?? 1) : 1,
-                ignorePhyHz: colIdx.ignorePhyHz !== undefined ? Boolean(parseCsvNumber(cols[colIdx.ignorePhyHz], 1)) : true
+                id: String(r.id || '').trim() || `GL_sh_${count + 1}`,
+                name: String(r.motionname || '').trim(),
+                phy_mv: parseCsvNumber(r.phymv, 0) ?? 0,
+                elemType: String(r.elemtype || '').trim() || 'fire',
+                elemVal: parseCsvNumber(r.elemval, 0) ?? 0,
+                hits: parseCsvNumber(r.hits, 1) ?? 1,
+                ignorePhyHz: r.ignorephyhz !== '' ? Boolean(parseCsvNumber(r.ignorephyhz, 1)) : true
             });
             count++;
         }
@@ -2644,27 +2514,8 @@
     }
 
     function parseAmmoCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return { tables: {}, labels: {}, count: 0 };
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            table:       ['table'],
-            ammoType:    ['ammotype'],
-            ammoName:    ['ammoname'],
-            level:       ['level'],
-            partOrder:   ['partorder'],
-            partLabel:   ['partlabel'],
-            dmgType:     ['dmgtype', 'phytype'],
-            phy_mv:      ['phymv'],
-            elemType:    ['elemtype'],
-            elemVal:     ['elemval'],
-            hits:        ['hits'],
-            ignorePhyHz: ['ignorephyhz'],
-            ignoreCrit:  ['ignorecrit']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || colIdx.table === undefined || colIdx.ammoType === undefined) {
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('table') || !keys.includes('ammotype')) {
             return { tables: {}, labels: {}, count: 0 };
         }
 
@@ -2672,40 +2523,31 @@
         const labels = {};
         let count = 0;
 
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const tableKey = String(cols[colIdx.table] || '').trim();
-            const ammoType = String(cols[colIdx.ammoType] || '').trim();
+        for (const r of rows) {
+            const tableKey = String(r.table || '').trim();
+            const ammoType = String(r.ammotype || '').trim();
             if (!tableKey || !ammoType) continue;
 
-            const ammoName = colIdx.ammoName !== undefined ? String(cols[colIdx.ammoName] || '').trim() : ammoType;
-            if (ammoName) labels[ammoType] = ammoName;
+            const ammoName = String(r.ammoname || '').trim() || ammoType;
+            labels[ammoType] = ammoName;
 
-            const lvRaw = colIdx.level !== undefined ? String(cols[colIdx.level] || '').trim() : '';
-            const levelKey = lvRaw !== '' ? lvRaw : '0';
-            const partOrder = colIdx.partOrder !== undefined ? (parseCsvNumber(cols[colIdx.partOrder], 0) ?? 0) : 0;
-            const partLabel = colIdx.partLabel !== undefined ? String(cols[colIdx.partLabel] || '').trim() : '';
-            const dmgType = colIdx.dmgType !== undefined ? (String(cols[colIdx.dmgType] || '').trim() || 'shot') : 'shot';
-            const phy_mv = colIdx.phy_mv !== undefined ? (parseCsvNumber(cols[colIdx.phy_mv], 0) ?? 0) : 0;
-            const elemType = colIdx.elemType !== undefined ? (String(cols[colIdx.elemType] || '').trim() || null) : null;
-            const elemVal = colIdx.elemVal !== undefined ? (parseCsvNumber(cols[colIdx.elemVal], 0) ?? 0) : 0;
-            const hits = colIdx.hits !== undefined ? (parseCsvNumber(cols[colIdx.hits], 1) ?? 1) : 1;
-            const ignorePhyHz = colIdx.ignorePhyHz !== undefined ? Boolean(parseCsvNumber(cols[colIdx.ignorePhyHz], 0)) : false;
-            const ignoreCrit = colIdx.ignoreCrit !== undefined ? Boolean(parseCsvNumber(cols[colIdx.ignoreCrit], 0)) : false;
+            const levelKey = String(r.level || '').trim() || '0';
+            const partOrder = parseCsvNumber(r.partorder, 0) ?? 0;
+            const partLabel = String(r.partlabel || '').trim();
+            const dmgType = String(r.dmgtype || '').trim() || 'shot';
+            const phy_mv = parseCsvNumber(r.phymv, 0) ?? 0;
+            const elemType = String(r.elemtype || '').trim() || null;
+            const elemVal = parseCsvNumber(r.elemval, 0) ?? 0;
+            const hits = parseCsvNumber(r.hits, 1) ?? 1;
+            const ignorePhyHz = Boolean(parseCsvNumber(r.ignorephyhz, 0));
+            const ignoreCrit = Boolean(parseCsvNumber(r.ignorecrit, 0));
 
             if (!tables[tableKey]) tables[tableKey] = {};
             if (!tables[tableKey][ammoType]) tables[tableKey][ammoType] = {};
 
             if (!tables[tableKey][ammoType][levelKey]) {
                 tables[tableKey][ammoType][levelKey] = {
-                    phy_mv,
-                    elemVal,
-                    elemType,
-                    dmgType,
-                    hits,
-                    ignorePhyHz,
-                    ignoreCrit,
-                    parts: null
+                    phy_mv, elemVal, elemType, dmgType, hits, ignorePhyHz, ignoreCrit, parts: null
                 };
             }
             const entry = tables[tableKey][ammoType][levelKey];
@@ -2714,13 +2556,7 @@
                 entry.parts.push({
                     order: partOrder,
                     label: partLabel || `${partOrder}타`,
-                    phy_mv,
-                    elemVal,
-                    elemType,
-                    dmgType,
-                    hits,
-                    ignorePhyHz,
-                    ignoreCrit
+                    phy_mv, elemVal, elemType, dmgType, hits, ignorePhyHz, ignoreCrit
                 });
                 entry.parts.sort((a, b) => a.order - b.order);
             }
@@ -2741,25 +2577,8 @@
     }
 
     function parseArrowCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return { table: {}, labels: {}, count: 0 };
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            arrowType: ['arrowtype'],
-            arrowName: ['arrowname'],
-            coating:   ['coating'],
-            charge:    ['charge'],
-            partOrder: ['partorder'],
-            partLabel: ['partlabel'],
-            dmgType:   ['dmgtype', 'phytype'],
-            phy_mv:    ['phymv'],
-            elem_mv:   ['elemmv'],
-            hits:      ['hits'],
-            note:      ['note']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || colIdx.arrowType === undefined) {
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('arrowtype')) {
             return { table: {}, labels: {}, count: 0 };
         }
 
@@ -2767,63 +2586,50 @@
         const labels = {};
         let count = 0;
 
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const arrowType = String(cols[colIdx.arrowType] || '').trim();
+        for (const r of rows) {
+            const arrowType = String(r.arrowtype || '').trim();
             if (!arrowType) continue;
 
-            const arrowName = colIdx.arrowName !== undefined ? String(cols[colIdx.arrowName] || '').trim() : arrowType;
-            if (arrowName) labels[arrowType] = arrowName;
+            const arrowName = String(r.arrowname || '').trim() || arrowType;
+            labels[arrowType] = arrowName;
 
-            const coating = colIdx.coating !== undefined ? String(cols[colIdx.coating] || '').trim().toLowerCase() : '';
-            const chRaw = colIdx.charge !== undefined ? String(cols[colIdx.charge] || '').trim() : '';
-            const chargeKey = chRaw !== '' ? chRaw : '0';
-            const partOrder = colIdx.partOrder !== undefined ? (parseCsvNumber(cols[colIdx.partOrder], 0) ?? 0) : 0;
-            const partLabel = colIdx.partLabel !== undefined ? String(cols[colIdx.partLabel] || '').trim() : '';
-            const dmgType = colIdx.dmgType !== undefined ? (String(cols[colIdx.dmgType] || '').trim() || 'shot') : 'shot';
-            const phy_mv = colIdx.phy_mv !== undefined ? (parseCsvNumber(cols[colIdx.phy_mv], 0) ?? 0) : 0;
-            const elem_mv = colIdx.elem_mv !== undefined ? (parseCsvNumber(cols[colIdx.elem_mv], 0) ?? 0) : 0;
-            const hits = colIdx.hits !== undefined ? (parseCsvNumber(cols[colIdx.hits], 1) ?? 1) : 1;
+            const coating = String(r.coating || '').trim().toLowerCase();
+            const chargeKey = String(r.charge || '').trim() || '0';
+            const partOrder = parseCsvNumber(r.partorder, 0) ?? 0;
+            const partLabel = String(r.partlabel || '').trim();
+            const dmgType = String(r.dmgtype || '').trim() || 'shot';
+            const phy_mv = parseCsvNumber(r.phymv, 0) ?? 0;
+            const elem_mv = parseCsvNumber(r.elemmv, 0) ?? 0;
+            const hits = parseCsvNumber(r.hits, 1) ?? 1;
 
             if (!table[arrowType]) table[arrowType] = {};
             if (!table[arrowType][chargeKey]) {
-                table[arrowType][chargeKey] = {
-                    phy_mv: 0,
-                    elem_mv: 0,
-                    hits: 1,
-                    dmgType,
-                    parts: null
-                };
+                table[arrowType][chargeKey] = { phy_mv: 0, elem_mv: 0, hits: 1, dmgType, parts: null };
             }
 
             const entry = table[arrowType][chargeKey];
             if (coating === 'pierce') {
                 entry.piercePhyMv = phy_mv;
                 entry.pierceElemMv = elem_mv;
-            } else {
-                if (partOrder > 0) {
-                    if (!entry.parts) entry.parts = [];
-                    entry.parts.push({
-                        order: partOrder,
-                        label: partLabel || `${partOrder}타`,
-                        phy_mv,
-                        elem_mv,
-                        hits,
-                        dmgType
-                    });
-                    entry.parts.sort((a, b) => a.order - b.order);
-                    if (partOrder === 1 || entry.phy_mv === 0) {
-                        entry.phy_mv = phy_mv;
-                        entry.elem_mv = elem_mv;
-                        entry.hits = hits;
-                        entry.dmgType = dmgType;
-                    }
-                } else {
+            } else if (partOrder > 0) {
+                if (!entry.parts) entry.parts = [];
+                entry.parts.push({
+                    order: partOrder,
+                    label: partLabel || `${partOrder}타`,
+                    phy_mv, elem_mv, hits, dmgType
+                });
+                entry.parts.sort((a, b) => a.order - b.order);
+                if (partOrder === 1 || entry.phy_mv === 0) {
                     entry.phy_mv = phy_mv;
                     entry.elem_mv = elem_mv;
                     entry.hits = hits;
                     entry.dmgType = dmgType;
                 }
+            } else {
+                entry.phy_mv = phy_mv;
+                entry.elem_mv = elem_mv;
+                entry.hits = hits;
+                entry.dmgType = dmgType;
             }
             count++;
         }
@@ -2844,24 +2650,8 @@
     let ARTIAN_DB = { focus: {}, reinforcements: [] };
 
     function parseArtianCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return { focus: {}, reinforcements: [], count: 0 };
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            category:  ['category'],
-            id:        ['id'],
-            name:      ['name'],
-            level:     ['level'],
-            weapon:    ['weapon', 'weapons'],
-            atk_add:   ['atkadd'],
-            elem_add:  ['elemadd'],
-            affinity_pct: ['affinitypct', 'aff'],
-            sharp_cap: ['sharpcap'],
-            ammo_cap:  ['ammocap']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || colIdx.category === undefined || colIdx.id === undefined) {
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('category') || !keys.includes('id')) {
             return { focus: {}, reinforcements: [], count: 0 };
         }
 
@@ -2869,21 +2659,20 @@
         const reinforcements = [];
         let count = 0;
 
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const category = String(cols[colIdx.category] || '').trim().toLowerCase();
-            const id = String(cols[colIdx.id] || '').trim();
+        for (const r of rows) {
+            const category = String(r.category || '').trim().toLowerCase();
+            const id = String(r.id || '').trim();
             if (!category || !id) continue;
 
-            const name = colIdx.name !== undefined ? String(cols[colIdx.name] || '').trim() : id;
-            const level = colIdx.level !== undefined ? String(cols[colIdx.level] || '').trim() : '';
-            const weaponRaw = colIdx.weapon !== undefined ? String(cols[colIdx.weapon] || '').trim() : 'all';
-            const weapons = parseCsvWeaponList(weaponRaw); // null === all
-            const atk_add = colIdx.atk_add !== undefined ? (parseCsvNumber(cols[colIdx.atk_add], 0) ?? 0) : 0;
-            const elem_add = colIdx.elem_add !== undefined ? (parseCsvNumber(cols[colIdx.elem_add], 0) ?? 0) : 0;
-            const affinity_pct = colIdx.affinity_pct !== undefined ? (parseCsvNumber(cols[colIdx.affinity_pct], 0) ?? 0) : 0;
-            const sharp_cap = colIdx.sharp_cap !== undefined ? (parseCsvNumber(cols[colIdx.sharp_cap], 0) ?? 0) : 0;
-            const ammo_cap = colIdx.ammo_cap !== undefined ? (parseCsvNumber(cols[colIdx.ammo_cap], 0) ?? 0) : 0;
+            const name = String(r.name || '').trim() || id;
+            const level = String(r.level || '').trim();
+            const weaponRaw = String(r.weapon || '').trim() || 'all';
+            const weapons = parseCsvWeaponList(weaponRaw);
+            const atk_add = parseCsvNumber(r.atkadd, 0) ?? 0;
+            const elem_add = parseCsvNumber(r.elemadd, 0) ?? 0;
+            const affinity_pct = parseCsvNumber(r.affinitypct, 0) ?? 0;
+            const sharp_cap = parseCsvNumber(r.sharpcap, 0) ?? 0;
+            const ammo_cap = parseCsvNumber(r.ammocap, 0) ?? 0;
 
             if (category === 'focus') {
                 const wCode = normalizeWeaponCode(weaponRaw);
@@ -2913,34 +2702,21 @@
         externalDataMeta.loading = true;
         updateDataSourceStatusUI();
         try {
-            const [skillUpdated, monsterUpdated, weaponSkillsUpdated, weaponMechanicsUpdated, glShellUpdated, ammoUpdated, arrowUpdated, artianUpdated] = await Promise.all([
-                loadSkillsData(true),
-                loadMonsterData(true),
-                loadWeaponSkillsCsv(true),
-                loadWeaponMechanicsCsv(true),
-                loadGlShellCsv(true),
-                loadAmmoCsv(true),
-                loadArrowCsv(true),
-                loadArtianCsv(true)
-            ]);
-            if (skillUpdated || weaponSkillsUpdated || weaponMechanicsUpdated || glShellUpdated || ammoUpdated || arrowUpdated) {
+            const results = await Promise.all(CSV_REGISTRY.map(entry => entry.load(true)));
+            const updatedMap = Object.fromEntries(CSV_REGISTRY.map((entry, idx) => [entry.key, results[idx]]));
+            const uiRefreshKeys = ['skills', 'weaponSkills', 'weaponMechanics', 'glShell', 'ammo', 'arrow'];
+            const needUiRefresh = uiRefreshKeys.some(k => updatedMap[k]);
+            if (needUiRefresh) {
                 renderAllSectors();
                 refreshWeaponSpecificUI();
             }
-            if (skillUpdated || monsterUpdated || weaponSkillsUpdated || weaponMechanicsUpdated || glShellUpdated || ammoUpdated || arrowUpdated) {
+            if (needUiRefresh || updatedMap.monsters) {
                 calculateDamage();
             }
             if (isManual) {
-                const loaded = [
-                    externalDataMeta.skills.source === 'csv' ? '스킬' : null,
-                    (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
-                    externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null,
-                    externalDataMeta.weaponMechanics.source === 'csv' ? '무기강화' : null,
-                    externalDataMeta.glShell.source === 'csv' ? '건랜스포격' : null,
-                    externalDataMeta.ammo.source === 'csv' ? '탄종' : null,
-                    externalDataMeta.arrow.source === 'csv' ? '화살' : null,
-                    externalDataMeta.artian.source === 'csv' ? '아티어' : null
-                ].filter(Boolean);
+                const loaded = CSV_REGISTRY
+                    .filter(entry => externalDataMeta[entry.key]?.source === 'csv' || externalDataMeta[entry.key]?.source === 'loader')
+                    .map(entry => entry.label);
                 showToast(loaded.length > 0 ? `외부 CSV 동기화 완료 (${loaded.join(', ')})` : '로컬 환경이거나 CSV를 찾지 못해 내장 데이터를 유지합니다.');
             }
         } finally {
@@ -2956,46 +2732,24 @@
     }
 
     function parseMonsterCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) {
-            console.warn('[MHWs Calc] monsters.csv 유효 라인이 0개입니다.');
-            return [];
-        }
-
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            id:      ['id'],
-            name:    ['name'],
-            part:    ['part'],
-            state:   ['state'],
-            slash:   ['slash'],
-            blunt:   ['blunt'],
-            shot:    ['shot'],
-            fire:    ['fire'],
-            water:   ['water'],
-            thunder: ['thunder'],
-            ice:     ['ice'],
-            dragon:  ['dragon']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        if (!hasHeader || colIdx.name === undefined || colIdx.part === undefined) {
+        const { keys, rows } = readCsv(csvText);
+        if (rows.length === 0 || !keys.includes('name') || !keys.includes('part')) {
             console.warn('[MHWs Calc] monsters.csv 헤더에서 name 또는 part 컬럼을 찾지 못했습니다.');
             return [];
         }
 
         const monsterMap = new Map();
-        for (let r = 1; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const monsterName = String(cols[colIdx.name] || '').trim();
-            const partName = String(cols[colIdx.part] || '').trim();
-            const stateName = colIdx.state !== undefined ? (String(cols[colIdx.state] || '').trim() || '기본') : '기본';
-            if (!monsterName || !partName) continue;
+        const readNum = (r, key) => sanitizeNumber(parseCsvNumber(r[key], 0), 0, 0, 200);
 
-            const readNum = (key) => (colIdx[key] !== undefined ? sanitizeNumber(parseCsvNumber(cols[colIdx[key]], 0), 0, 0, 200) : 0);
+        for (const r of rows) {
+            const monsterName = String(r.name || '').trim();
+            const partName = String(r.part || '').trim();
+            const stateName = String(r.state || '').trim() || '기본';
+            if (!monsterName || !partName) continue;
 
             if (!monsterMap.has(monsterName)) {
                 monsterMap.set(monsterName, {
-                    id: colIdx.id !== undefined ? String(cols[colIdx.id] || '').trim() : '',
+                    id: String(r.id || '').trim(),
                     name: monsterName,
                     enrageMult: 1.00,
                     parts: {}
@@ -3004,14 +2758,14 @@
             const entry = monsterMap.get(monsterName);
             if (!entry.parts[partName]) entry.parts[partName] = {};
             entry.parts[partName][stateName] = {
-                slash: readNum('slash'),
-                blunt: readNum('blunt'),
-                shot: readNum('shot'),
-                fire: readNum('fire'),
-                water: readNum('water'),
-                thunder: readNum('thunder'),
-                ice: readNum('ice'),
-                dragon: readNum('dragon')
+                slash: readNum(r, 'slash'),
+                blunt: readNum(r, 'blunt'),
+                shot: readNum(r, 'shot'),
+                fire: readNum(r, 'fire'),
+                water: readNum(r, 'water'),
+                thunder: readNum(r, 'thunder'),
+                ice: readNum(r, 'ice'),
+                dragon: readNum(r, 'dragon')
             };
         }
 
@@ -3083,9 +2837,7 @@
     }
 
     function syncInputLock(ids, isManual) {
-        const cls = isManual
-            ? 'w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition'
-            : 'w-full bg-slate-100 border border-mh-border text-slate-500 rounded px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed';
+        const cls = isManual ? 'ctrl' : 'ctrl-locked';
         ids.forEach(id => {
             const el = getElement(id);
             if (!el) return;
@@ -3100,6 +2852,21 @@
 
     function syncMotionInputLock() {
         syncInputLock(['phy_mv', 'elem_mv'], (getElement('motionPresetSelect')?.value || 'manual') === 'manual');
+    }
+
+    function updateMonsterStatusBadge() {
+        const el = getElement(MONSTER_DOM.statusText);
+        if (!el) return;
+        const monster = getSelectedMonsterEntry();
+        if (monsterDataMeta.source === 'empty') {
+            el.textContent = monsterDataMeta.error ? `미로드 (${monsterDataMeta.error})` : 'CSV 미로드';
+            return;
+        }
+        if (monster) {
+            el.textContent = STATE.context.hitzoneManualOverride ? '수동 보정됨' : `${monsterDataMeta.count}종 로드`;
+        } else {
+            el.textContent = `직접 입력 (${monsterDataMeta.count}종)`;
+        }
     }
 
     function populateMonsterPartSelect(selectedPart = '', selectedState = '', preserveManual = false) {
@@ -3206,9 +2973,9 @@
     }
 
     function getInputActiveClass(isActive, theme = 'sky') {
-        if (!isActive) return 'bg-white border-mh-border text-slate-700';
-        if (theme === 'amber') return 'bg-amber-50 border-amber-300 text-amber-900';
-        return 'bg-sky-50 border-sky-300 text-sky-800';
+        if (!isActive) return 'ctrl-idle';
+        if (theme === 'amber') return 'ctrl-active-amber';
+        return 'ctrl-active-sky';
     }
 
     function renderAllSectors() {
@@ -4106,38 +3873,7 @@
             const phyHz = snap.phy_hz ?? 0;
             const elemHz = snap.elem_hz ?? 0;
 
-            const skillBadges = [];
-            (appState.gameDB?.skills || DB.skills || []).forEach(item => {
-                if (item.type === 'ref' || !isSkillAvailableForWeapon(item, snap.weaponType)) return;
-                const st = snap.skills?.[item.id];
-                if (!st || (parseFloat(st.val) || 0) <= 0) return;
-
-                let label = '';
-                if (item.type === 'number') {
-                    label = `${item.name} ${st.val}`;
-                } else if (item.type === 'toggle') {
-                    label = item.name;
-                } else if (item.type === 'dual') {
-                    const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
-                    const lvLabel = item.levels[lvIdx]?.label ?? st.val;
-                    const subLabel = item.subOptions?.[Math.round(st.subVal || 0)] ?? '';
-                    label = subLabel ? `${item.name} ${lvLabel}/${subLabel}` : `${item.name} ${lvLabel}`;
-                } else if (item.type === 'select') {
-                    const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
-                    const lvLabel = item.levels[lvIdx]?.label ?? st.val;
-                    label = `${item.name}(${lvLabel})`;
-                } else {
-                    const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
-                    const lvLabel = item.levels[lvIdx]?.label ?? st.val;
-                    label = `${item.name} ${lvLabel}`;
-                }
-
-                const up = item.defaultUptime === null ? 100 : sanitizeNumber(st.uptime, 100, 0, 100);
-                if (up < 100) {
-                    label += `(${Math.round(up)}%)`;
-                }
-                skillBadges.push(label);
-            });
+            const skillBadges = getActiveSkillLabels(snap.weaponType, snap.skills, { includeUptime: true, detail: true });
 
             const badgesHtml = skillBadges.length > 0
                 ? `<div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-200/80">
