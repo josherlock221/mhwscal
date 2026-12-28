@@ -2012,10 +2012,12 @@
             elem_mult:     ['elemmult'],
             elem_add:      ['elemadd'],
             affinity_pct:  ['affinitypct'],
+            crit_mult:     ['critmult'],
+            elem_crit_mult:['elemcritmult'],
             phy_dam_mult:  ['phydammult'],
             elem_dam_mult: ['elemdammult'],
             elemAddReq:    ['elemaddreq'],
-            sharpnessReq:  ['sharpnessreq'],
+            sharpnessReq:  ['sharpreq', 'sharpnessreq'],
             ammoReq:       ['ammoreq'],
             excludeId:     ['excludeid'],
             critOnly:      ['critonly'],
@@ -2065,6 +2067,8 @@
                 affinity_pct: colIdx.affinity_pct !== undefined ? parseCsvArrayOrNumber(cols[colIdx.affinity_pct]) : null,
                 elem_add: colIdx.elem_add !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_add]) : null,
                 elem_mult: colIdx.elem_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_mult]) : null,
+                crit_mult: colIdx.crit_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.crit_mult]) : null,
+                elem_crit_mult: colIdx.elem_crit_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_crit_mult]) : null,
                 phy_dam_mult: colIdx.phy_dam_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.phy_dam_mult]) : null,
                 elem_dam_mult: colIdx.elem_dam_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_dam_mult]) : null,
                 elemAddReq: colIdx.elemAddReq !== undefined ? parseCsvTokenList(cols[colIdx.elemAddReq]) : null,
@@ -2163,8 +2167,8 @@
                         affinity_pct: r.affinity_pct?.[0] ?? 0,
                         phy_dam_mult: r.phy_dam_mult?.[0] ?? 1,
                         elem_dam_mult: r.elem_dam_mult?.[0] ?? 1,
-                        critMult: r.critMult?.[0] ?? 0,
-                        critElemMult: r.critElemMult?.[0] ?? 0,
+                        crit_mult: r.crit_mult?.[0] ?? 1,
+                        elem_crit_mult: r.elem_crit_mult?.[0] ?? 1,
                         critOnly: Boolean(r.critOnly),
                         elemAddReq: r.elemAddReq || null,
                         sharpnessReq: r.sharpnessReq || null,
@@ -2257,8 +2261,8 @@
                         elem_mult: baseRule?.elem_mult ?? 1,
                         phy_dam_mult: baseRule?.phy_dam_mult ?? 1,
                         elem_dam_mult: baseRule?.elem_dam_mult ?? 1,
-                        critMult: baseRule?.critMult ?? 0,
-                        critElemMult: baseRule?.critElemMult ?? 0
+                        crit_mult: baseRule?.crit_mult ?? 1,
+                        elem_crit_mult: baseRule?.elem_crit_mult ?? 1
                     };
                 });
                 skill.max = Math.max(0, skill.levels.length - 1);
@@ -3615,14 +3619,14 @@
         const uptime = (item.defaultUptime === null ? 100 : sanitizeNumber(st?.uptime, 100, 0, 100)) / 100;
         const eff = {
             atk_add: 0, atk_mult: 1, affinity_pct: 0, elem_add: 0, elem_mult: 1,
-            phy_dam_mult: 1, elem_dam_mult: 1, critMult: 0, critElemMult: 0,
+            phy_dam_mult: 1, elem_dam_mult: 1, crit_mult: 0, elem_crit_mult: 0,
             displayLines: [], noteMsg: ''
         };
 
         if (item.type === 'ref' || val <= 0) return eff;
 
         let atk_add = 0, atk_mult = 1, affinity_pct = 0, elem_add = 0, elem_mult = 1;
-        let phy_dam_mult = 1, elem_dam_mult = 1, critMult = 0, critElemMult = 0;
+        let phy_dam_mult = 1, elem_dam_mult = 1, crit_mult = 0, elem_crit_mult = 0;
         let activeRule = null;
 
         if (item.type === 'number') {
@@ -3653,8 +3657,8 @@
                 elem_mult = activeRule.elem_mult;
                 phy_dam_mult = activeRule.phy_dam_mult;
                 elem_dam_mult = activeRule.elem_dam_mult;
-                critMult = activeRule.critMult;
-                critElemMult = activeRule.critElemMult;
+                crit_mult = activeRule.crit_mult;
+                elem_crit_mult = activeRule.elem_crit_mult;
             } else {
                 atk_add = lvObj.atk_add || 0;
                 atk_mult = lvObj.atk_mult || 1;
@@ -3663,8 +3667,8 @@
                 elem_mult = lvObj.elem_mult || 1;
                 phy_dam_mult = lvObj.phy_dam_mult || 1;
                 elem_dam_mult = lvObj.elem_dam_mult || 1;
-                critMult = lvObj.critMult || 0;
-                critElemMult = lvObj.critElemMult || 0;
+                crit_mult = lvObj.crit_mult || 0;
+                elem_crit_mult = lvObj.elem_crit_mult || 0;
             }
         }
 
@@ -3688,6 +3692,8 @@
         eff.phy_dam_mult = 1 + (phy_dam_mult - 1) * uptime;
         eff.elem_dam_mult = 1 + (elem_dam_mult - 1) * uptime;
         eff.affinity_pct = affinity_pct * uptime;
+        eff.crit_mult = crit_mult > 1 ? crit_mult : 0;
+        eff.elem_crit_mult = elem_crit_mult > 1 ? elem_crit_mult : 0;
 
         if (atk_mult !== 1) eff.displayLines.push({ text: `공격력 ×${atk_mult.toFixed(2)}`, cls: 'text-slate-800' });
         if (atk_add !== 0) eff.displayLines.push({ text: `공격력 ${atk_add > 0 ? '+' : ''}${atk_add}`, cls: 'text-slate-800' });
@@ -3695,6 +3701,8 @@
         if (elem_add !== 0) eff.displayLines.push({ text: `속성치 ${elem_add > 0 ? '+' : ''}${elem_add}`, cls: 'text-sky-700' });
         if (phy_dam_mult !== 1) eff.displayLines.push({ text: `물리 보정 ×${phy_dam_mult.toFixed(2)}`, cls: 'text-slate-800' });
         if (elem_dam_mult !== 1) eff.displayLines.push({ text: `속성 보정 ×${elem_dam_mult.toFixed(2)}`, cls: 'text-sky-700' });
+        if (crit_mult > 1) eff.displayLines.push({ text: `회심 배율 ×${crit_mult.toFixed(2)}`, cls: 'text-amber-800' });
+        if (elem_crit_mult > 1) eff.displayLines.push({ text: `속성 회심 ×${elem_crit_mult.toFixed(2)}`, cls: 'text-sky-700' });
         if (affinity_pct !== 0) eff.displayLines.push({ text: `회심률 ${affinity_pct > 0 ? '+' : ''}${affinity_pct}%`, cls: 'text-amber-800' });
 
         return eff;
@@ -3726,11 +3734,13 @@
 
         const sharpKey = STATE.sharpness.key;
         const sharpObj = SHARPNESS_DATA[sharpKey] || SHARPNESS_DATA.white;
-        let phy_dam_mult = isSharp ? sharpObj.phy_dam_mult : 1;
-        let elem_dam_mult = isSharp ? sharpObj.elem_dam_mult : 1;
+        const phy_sharp_mult = isSharp ? sharpObj.phy_dam_mult : 1;
+        const elem_sharp_mult = isSharp ? sharpObj.elem_dam_mult : 1;
+        let phy_dam_mult = 1;
+        let elem_dam_mult = 1;
 
-        if (getElement('sharpRawVal')) getElement('sharpRawVal').textContent = `물리 보정 ×${phy_dam_mult.toFixed(2)}`;
-        if (getElement('sharpElemVal')) getElement('sharpElemVal').textContent = `속성 보정 ×${elem_dam_mult.toFixed(2)}`;
+        if (getElement('sharpRawVal')) getElement('sharpRawVal').textContent = `물리 보정 ×${phy_sharp_mult.toFixed(2)}`;
+        if (getElement('sharpElemVal')) getElement('sharpElemVal').textContent = `속성 보정 ×${elem_sharp_mult.toFixed(2)}`;
 
         if (getElement('basicRawVal1')) getElement('basicRawVal1').textContent = `공격력 ${weapon_atk}`;
         if (getElement('basicElemVal1')) getElement('basicElemVal1').textContent = `속성치 ${weapon_elem}`;
@@ -3795,14 +3805,8 @@
             elem_mult *= eff.elem_mult;
             phy_dam_mult *= eff.phy_dam_mult;
             elem_dam_mult *= eff.elem_dam_mult;
-            if (eff.critMult > 0) critBaseMult = Math.max(critBaseMult, eff.critMult);
-            if (eff.critElemMult > 0) critElemBaseMult = Math.max(critElemBaseMult, eff.critElemMult);
-            if ((item.name && item.name.includes('슈퍼회심')) || item.id === 'superCrit') {
-                if (eff.phy_dam_mult > 1) critBaseMult = Math.max(critBaseMult, eff.phy_dam_mult);
-            }
-            if ((item.name && item.name.includes('회심격[속성]')) || item.id === 'critElement') {
-                if (eff.elem_dam_mult > 1) critElemBaseMult = Math.max(critElemBaseMult, eff.elem_dam_mult);
-            }
+            if (eff.crit_mult > 1) critBaseMult = Math.max(critBaseMult, eff.crit_mult);
+            if (eff.elem_crit_mult > 1) critElemBaseMult = Math.max(critElemBaseMult, eff.elem_crit_mult);
 
             const valEl = getElement(`valDisplay_${item.id}`);
             if (valEl) {
@@ -3871,38 +3875,45 @@
         const effectiveCritElemMult = critMode === 1 ? critElemBaseMult : 1.00;
         if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent = `회심 보정 ×${effectiveCritMult.toFixed(2)}`;
 
-        let critPhyDam = 0;
-        let critElemDam = 0;
-        if (glShellMotion) {
-            // [건랜스 포격]
-            critPhyDam = (total_atk / 100) * phy_mv * enrageMult;
-            critElemDam = (total_elem / 10) * (elem_hz / 100) * enrageMult;
-        } else if (isBG) {
-            // [보우건 탄]
-            critPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
-            critElemDam = (total_elem / 10) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
-        } else {
-            // [기본 & 활]
-            critPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
-            critElemDam = (total_elem / 10) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
-        }
-        const critTotal = critPhyDam + critElemDam;
-
-        const nonCritPhyDam = glShellMotion ? critPhyDam : (effectiveCritMult !== 0 ? critPhyDam / effectiveCritMult : critPhyDam);
-        const nonCritElemDam = glShellMotion ? critElemDam : (effectiveCritElemMult !== 0 ? critElemDam / effectiveCritElemMult : critElemDam);
-        const nonCritTotal = nonCritPhyDam + nonCritElemDam;
-
-        let phy_dam = nonCritPhyDam;
-        let elem_dam = nonCritElemDam;
+        let expectedCritMult = 1;
+        let expectedElemCritMult = 1;
         if (!glShellMotion && critMode === 1) {
             const p = Math.max(0, cappedAff) / 100;
-            phy_dam = critPhyDam * p + nonCritPhyDam * (1 - p);
-            elem_dam = critElemDam * p + nonCritElemDam * (1 - p);
+            expectedCritMult = effectiveCritMult * p + (1 - p);
+            expectedElemCritMult = effectiveCritElemMult * p + (1 - p);
         } else if (!glShellMotion && critMode === -1) {
             const p = Math.max(0, Math.abs(Math.min(0, cappedAff))) / 100;
-            phy_dam = critPhyDam * p + nonCritPhyDam * (1 - p);
-            elem_dam = nonCritElemDam;
+            expectedCritMult = effectiveCritMult * p + (1 - p);
+            expectedElemCritMult = 1;
         }
+
+        const physBaseMod = phy_sharp_mult * phy_dam_mult;
+        const elemBaseMod = elem_sharp_mult * elem_dam_mult;
+        const physExpectedMod = glShellMotion ? 1 : (physBaseMod * expectedCritMult);
+        const elemExpectedMod = glShellMotion ? 1 : (elemBaseMod * expectedElemCritMult);
+
+        const physValue = glShellMotion ? total_atk : (total_atk * physExpectedMod);
+        const elemValue = glShellMotion ? (total_elem / 10) : ((total_elem / 10) * elemExpectedMod);
+
+        let nonCritPhyDam = 0;
+        let nonCritElemDam = 0;
+        if (glShellMotion) {
+            // [건랜스 포격]
+            nonCritPhyDam = (total_atk / 100) * phy_mv * enrageMult;
+            nonCritElemDam = (total_elem / 10) * (elem_hz / 100) * enrageMult;
+        } else {
+            // [기본 & 보우건 & 활]
+            nonCritPhyDam = total_atk * physBaseMod * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
+            nonCritElemDam = (total_elem / 10) * elemBaseMod * elem_mv * (elem_hz / 100) * enrageMult;
+        }
+        const nonCritTotal = nonCritPhyDam + nonCritElemDam;
+
+        const critPhyDam = glShellMotion ? nonCritPhyDam : nonCritPhyDam * effectiveCritMult;
+        const critElemDam = glShellMotion ? nonCritElemDam : nonCritElemDam * effectiveCritElemMult;
+        const critTotal = critPhyDam + critElemDam;
+
+        const phy_dam = glShellMotion ? nonCritPhyDam : nonCritPhyDam * expectedCritMult;
+        const elem_dam = glShellMotion ? nonCritElemDam : nonCritElemDam * expectedElemCritMult;
         const expectedTotal = phy_dam + elem_dam;
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
@@ -3913,13 +3924,13 @@
 
         if (getElement('efrValue')) getElement('efrValue').textContent = total_atk.toFixed(1);
         if (getElement('rawFormulaDetail')) getElement('rawFormulaDetail').textContent = `${weapon_atk} ×${atk_mult.toFixed(2)} +${atk_add.toFixed(1)}`;
-        if (getElement('physValueDisplay')) getElement('physValueDisplay').textContent = (total_atk * phy_dam_mult).toFixed(1);
-        if (getElement('physModDetail')) getElement('physModDetail').textContent = `총 공격력 ×${phy_dam_mult.toFixed(3)}`;
+        if (getElement('physValueDisplay')) getElement('physValueDisplay').textContent = physValue.toFixed(1);
+        if (getElement('physModDetail')) getElement('physModDetail').textContent = glShellMotion ? '총 공격력 ×1.000' : `총 공격력 ×${physExpectedMod.toFixed(3)}`;
 
         if (getElement('efeValue')) getElement('efeValue').textContent = total_elem.toFixed(1);
         if (getElement('elemFormulaDetail')) getElement('elemFormulaDetail').textContent = `${weapon_elem} ×${elem_mult.toFixed(2)} +${elem_add.toFixed(1)}`;
-        if (getElement('elemValueDisplay')) getElement('elemValueDisplay').textContent = (total_elem * elem_dam_mult).toFixed(1);
-        if (getElement('elemModDetail')) getElement('elemModDetail').textContent = `총 속성치 ×${elem_dam_mult.toFixed(3)}`;
+        if (getElement('elemValueDisplay')) getElement('elemValueDisplay').textContent = elemValue.toFixed(1);
+        if (getElement('elemModDetail')) getElement('elemModDetail').textContent = glShellMotion ? '(총 속성치/10) ×1.000' : `(총 속성치/10) ×${elemExpectedMod.toFixed(3)}`;
 
         if (getElement('finalAffinityValue')) getElement('finalAffinityValue').textContent = `${cappedAff}%`;
         if (getElement('rawAffinityNote')) getElement('rawAffinityNote').textContent = rawTotalAff > 100 ? `(실제 ${rawTotalAff}%)` : '(상한 100%)';
@@ -3928,7 +3939,8 @@
 
         appState.lastCalculatedResult = {
             expectedTotal, phy_dam, elem_dam, nonCritTotal, critTotal,
-            total_atk, total_elem, phy_dam_mult, elem_dam_mult, cappedAff,
+            total_atk, total_elem, phy_dam_mult: physExpectedMod, elem_dam_mult: elemExpectedMod,
+            physValue, elemValue, cappedAff,
             weaponType: wType,
             weaponName: getElement('weaponPresetSelect')?.selectedOptions?.[0]?.textContent || '수동'
         };
@@ -4077,8 +4089,8 @@
             const res = snap.result;
             const totalAtk = res.total_atk ?? 0;
             const totalElem = res.total_elem ?? 0;
-            const physVal = totalAtk * (res.phy_dam_mult ?? 1);
-            const elemVal = totalElem * (res.elem_dam_mult ?? 1);
+            const physVal = res.physValue ?? (totalAtk * (res.phy_dam_mult ?? 1));
+            const elemVal = res.elemValue ?? ((totalElem / 10) * (res.elem_dam_mult ?? 1));
             const wAtk = snap.weapon_atk ?? 0;
             const wElem = snap.weapon_elem ?? 0;
             const aff = res.cappedAff ?? 0;
