@@ -3134,7 +3134,8 @@ for (let i = 0; i < 3; i++) {
     loadCustomWeapons();
     initDefaultItemStates();
     populateWeaponTypeSelects();
-    populateSharpnessSelect(updateSharpnessSelectStyle(););
+    populateSharpnessSelect('white');
+    updateSharpnessSelectStyle();
     syncThemeToggleUI();
     initArtianSelectors();
     loadSettingPresets();
