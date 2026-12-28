@@ -101,6 +101,33 @@
         html.dark .shadow-gold-glow {
             box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.18);
         }
+        /* 다크모드 호환 오버라이드 (개별 dark: 클래스 이전 완료 전 유지) */
+        html.dark .bg-white { background-color: #0f172a !important; }
+        html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95) !important; }
+        html.dark .bg-slate-50 { background-color: #1e293b !important; }
+        html.dark .bg-slate-50\/70 { background-color: rgba(30, 41, 59, 0.7) !important; }
+        html.dark .bg-slate-100 { background-color: #1e293b !important; }
+        html.dark .border-slate-200 { border-color: #334155 !important; }
+        html.dark .border-slate-300 { border-color: #475569 !important; }
+        html.dark .text-slate-900 { color: #f8fafc !important; }
+        html.dark .text-slate-800 { color: #e2e8f0 !important; }
+        html.dark .text-slate-700 { color: #cbd5e1 !important; }
+        html.dark .text-amber-900 { color: #fde68a !important; }
+        html.dark .text-amber-800 { color: #fcd34d !important; }
+        html.dark .text-sky-800 { color: #7dd3fc !important; }
+        html.dark .text-sky-700 { color: #38bdf8 !important; }
+        html.dark .text-red-700 { color: #fca5a5 !important; }
+        html.dark .text-cyan-800 { color: #67e8f9 !important; }
+        html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.2) !important; }
+        html.dark .bg-amber-50, html.dark .bg-amber-50\/70 { background-color: rgba(120, 53, 15, 0.25) !important; }
+        html.dark .bg-sky-100 { background-color: rgba(14, 165, 233, 0.2) !important; }
+        html.dark .bg-sky-50 { background-color: rgba(12, 74, 110, 0.3) !important; }
+        html.dark .bg-red-50 { background-color: rgba(127, 29, 29, 0.3) !important; }
+        html.dark .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.3) !important; }
+        html.dark .border-amber-300 { border-color: rgba(217, 119, 6, 0.5) !important; }
+        html.dark .border-sky-300 { border-color: rgba(14, 165, 233, 0.5) !important; }
+        html.dark .border-red-300 { border-color: rgba(239, 68, 68, 0.5) !important; }
+        html.dark .border-emerald-300 { border-color: rgba(16, 185, 129, 0.5) !important; }
     </style>
     <style type="text/tailwindcss">
         @layer components {
