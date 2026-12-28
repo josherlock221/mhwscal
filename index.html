@@ -183,22 +183,7 @@
                             <i data-lucide="sword" class="w-4 h-4"></i>
                             <span>무기</span>
                         </span>
-                        <select id="weaponType" onchange="onWeaponChange(true)" class="bg-white border border-amber-500/60 text-slate-900 text-xs font-bold rounded-lg px-3 py-1.5 outline-none cursor-pointer">
-                            <option value="GS" selected>대검</option>
-                            <option value="LS">태도</option>
-                            <option value="SNS">한손검</option>
-                            <option value="DB">쌍검</option>
-                            <option value="HAM">해머</option>
-                            <option value="HH">수렵피리</option>
-                            <option value="LAN">랜스</option>
-                            <option value="GL">건랜스</option>
-                            <option value="SA">슬래시액스</option>
-                            <option value="CB">차지액스</option>
-                            <option value="IG">조충곤</option>
-                            <option value="LBG">라이트보우건</option>
-                            <option value="HBG">헤비보우건</option>
-                            <option value="BOW">활</option>
-                        </select>
+                        <select id="weaponType" onchange="onWeaponChange(true)" class="bg-white border border-amber-500/60 text-slate-900 text-xs font-bold rounded-lg px-3 py-1.5 outline-none cursor-pointer"></select>
                     </div>
 
                     <div class="flex items-center gap-2">
@@ -297,16 +282,7 @@
                             <div id="basicRow_meleeSharp" class="sector-grid-row px-2.5 py-1.5">
                                 <div class="font-semibold text-slate-900">예리도</div>
                                 <div class="px-0.5">
-                                    <select id="sharpness" onchange="onSharpnessChange()" class="w-full bg-slate-100 border border-slate-300 text-slate-900 rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition">
-                                        <option value="red" class="bg-white text-red-700">빨강</option>
-                                        <option value="orange" class="bg-white text-orange-700">주황</option>
-                                        <option value="yellow" class="bg-white text-amber-800">노랑</option>
-                                        <option value="green" class="bg-white text-emerald-700">초록</option>
-                                        <option value="blue" class="bg-white text-blue-700">파랑</option>
-                                        <option value="white" selected class="bg-white text-slate-900">하양</option>
-                                        <option value="purple" class="bg-white text-purple-700">보라</option>
-                                        <option value="bladescaleHoning" class="bg-white text-amber-800">칼날비늘 연마</option>
-                                    </select>
+                                    <select id="sharpness" onchange="onSharpnessChange()" class="w-full bg-slate-100 border border-slate-300 text-slate-900 rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition"></select>
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div id="sharpRawVal" class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">물리 보정 ×1.32</div>
@@ -795,22 +771,7 @@
                             <div class="grid grid-cols-2 gap-2.5">
                                 <div class="space-y-1">
                                     <label for="artianWeaponType" class="text-[11px] font-bold text-mh-muted">무기 종류</label>
-                                    <select id="artianWeaponType" onchange="initArtianSelectors()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
-                                        <option value="GS" selected>대검</option>
-                                        <option value="LS">태도</option>
-                                        <option value="SNS">한손검</option>
-                                        <option value="DB">쌍검</option>
-                                        <option value="HAM">해머</option>
-                                        <option value="HH">수렵피리</option>
-                                        <option value="LAN">랜스</option>
-                                        <option value="GL">건랜스</option>
-                                        <option value="SA">슬래시액스</option>
-                                        <option value="CB">차지액스</option>
-                                        <option value="IG">조충곤</option>
-                                        <option value="LBG">라이트보우건</option>
-                                        <option value="HBG">헤비보우건</option>
-                                        <option value="BOW">활</option>
-                                    </select>
+                                    <select id="artianWeaponType" onchange="initArtianSelectors()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
                                 </div>
                                 <div class="space-y-1">
                                     <label for="artianElementType" class="text-[11px] font-bold text-mh-muted">속성</label>
@@ -889,33 +850,7 @@
                     <div class="sector-header px-3 py-2">
                         <span class="text-xs font-extrabold text-mh-gold">복원 보너스 (5슬롯)</span>
                     </div>
-                    <div class="p-3.5 space-y-2.5 text-xs">
-                        <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
-                            <span class="font-bold text-slate-700">슬롯 1</span>
-                            <select id="artianReinforce1" onchange="onArtianReinforceTypeChange(1)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
-                            <select id="artianReinforceLv1" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
-                        </div>
-                        <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
-                            <span class="font-bold text-slate-700">슬롯 2</span>
-                            <select id="artianReinforce2" onchange="onArtianReinforceTypeChange(2)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
-                            <select id="artianReinforceLv2" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
-                        </div>
-                        <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
-                            <span class="font-bold text-slate-700">슬롯 3</span>
-                            <select id="artianReinforce3" onchange="onArtianReinforceTypeChange(3)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
-                            <select id="artianReinforceLv3" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
-                        </div>
-                        <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
-                            <span class="font-bold text-slate-700">슬롯 4</span>
-                            <select id="artianReinforce4" onchange="onArtianReinforceTypeChange(4)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
-                            <select id="artianReinforceLv4" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
-                        </div>
-                        <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
-                            <span class="font-bold text-slate-700">슬롯 5</span>
-                            <select id="artianReinforce5" onchange="onArtianReinforceTypeChange(5)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
-                            <select id="artianReinforceLv5" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
-                        </div>
-                    </div>
+                    <div id="artianReinforceSlotsContainer" class="p-3.5 space-y-2.5 text-xs"></div>
                 </section>
 
                 <section class="sector-card p-4 border-amber-400/70 shadow-gold-glow space-y-3">
@@ -1189,8 +1124,6 @@
         return 'slash';
     }
 
-    DB.weaponBuffs.weapons = {};
-
     let BOWGUN_AMMO_TABLES = {};
     const BOWGUN_AMMO_LABELS = {};
 
@@ -1245,7 +1178,6 @@
         const elemVal = entry.elemVal || 0;
         const elemMult = entry.elemMult ?? 1;
         const isIgnorePhyHz = Boolean(entry.ignorePhyHz);
-        const isBowgunElemAmmo = elemVal > 0 && !isIgnorePhyHz;
         return {
             phy_mv: entry.phy_mv || 0,
             elemVal,
@@ -1255,7 +1187,6 @@
             parts: entry.parts || null,
             ignorePhyHz: isIgnorePhyHz,
             ignoreCrit: Boolean(entry.ignoreCrit),
-            isBowgunElemAmmo,
             dmgType: entry.dmgType || 'shot',
             forceElemType: entry.elemType || null
         };
@@ -1501,7 +1432,7 @@
         const { includeUptime = false, detail = false } = opts;
         const labels = [];
         (appState.gameDB?.skills || DB.skills || []).forEach(item => {
-            if (item.type === 'ref' || !isSkillAvailableForWeapon(item, wType)) return;
+            if (!isSkillAvailableForWeapon(item, wType)) return;
             const st = itemStates?.[item.id];
             if (!st || (parseFloat(st.val) || 0) <= 0) return;
 
@@ -1535,7 +1466,6 @@
     function initDefaultItemStates() {
         Object.keys(STATE.skills).forEach(k => delete STATE.skills[k]);
         (appState.gameDB?.skills || DB.skills || []).forEach(item => {
-            if (item.type === 'ref') return;
             STATE.skills[item.id] = {
                 val: item.defaultVal ?? 0,
                 subVal: item.defaultSubVal ?? 0,
@@ -1546,7 +1476,6 @@
 
     function ensureItemStatesForAllSkills() {
         (appState.gameDB?.skills || DB.skills || []).forEach(item => {
-            if (item.type === 'ref') return;
             if (!STATE.skills[item.id]) {
                 STATE.skills[item.id] = {
                     val: item.defaultVal ?? 0,
@@ -2019,170 +1948,167 @@
                 || null;
         };
 
-        const hasV2Rows = rows.some(r => r.isRuleSchema);
         let patchedCount = 0;
 
-        if (hasV2Rows) {
-            const grouped = new Map();
-            rows.filter(r => r.isRuleSchema).forEach(row => {
-                const key = row.id ? row.id.toLowerCase() : `name:${normalizeCsvHeader(row.name)}`;
-                if (!grouped.has(key)) grouped.set(key, []);
-                grouped.get(key).push(row);
+        const grouped = new Map();
+        rows.filter(r => r.isRuleSchema).forEach(row => {
+            const key = row.id ? row.id.toLowerCase() : `name:${normalizeCsvHeader(row.name)}`;
+            if (!grouped.has(key)) grouped.set(key, []);
+            grouped.get(key).push(row);
+        });
+
+        grouped.forEach(skillRows => {
+            const first = skillRows[0];
+            let skill = matchSkill(first);
+            const isNewSkill = !skill;
+
+            if (!skill) {
+                const mappedId = first.id || `csv_${normalizeCsvHeader(first.name)}`;
+                skill = {
+                    id: mappedId,
+                    csvId: first.id || mappedId,
+                    sector: first.sector || 'misc',
+                    name: first.name || first.id,
+                    type: 'select',
+                    max: 0,
+                    defaultVal: 0,
+                    defaultUptime: 100,
+                    levels: []
+                };
+                merged.push(skill);
+                registerSkillMaps(skill);
+            } else {
+                if (first.id && !skill.csvId) {
+                    skill.csvId = first.id;
+                    byCsvId.set(first.id.toLowerCase(), skill);
+                }
+                if (first.name && !skill.name) skill.name = first.name;
+            }
+
+            const normalizedRules = skillRows.map(r => {
+                const weapons = parseCsvWeaponList(r.weaponsRaw);
+                return {
+                    cond: r.condRaw,
+                    condName: r.condName || r.condRaw,
+                    subCond: r.subCondRaw || '',
+                    subCondName: r.subCondName || r.subCondRaw || '',
+                    weapons: (weapons === undefined || weapons === null) ? null : weapons,
+                    atk_mult: r.atk_mult?.[0] ?? 1,
+                    atk_add: r.atk_add?.[0] ?? 0,
+                    elem_mult: r.elem_mult?.[0] ?? 1,
+                    elem_add: r.elem_add?.[0] ?? 0,
+                    affinity_pct: r.affinity_pct?.[0] ?? 0,
+                    phy_dam_mult: r.phy_dam_mult?.[0] ?? 1,
+                    elem_dam_mult: r.elem_dam_mult?.[0] ?? 1,
+                    crit_mult: r.crit_mult?.[0] ?? 1,
+                    elem_crit_mult: r.elem_crit_mult?.[0] ?? 1,
+                    critOnly: Boolean(r.critOnly),
+                    elemAddReq: r.elemAddReq || null,
+                    sharpnessReq: r.sharpnessReq || null,
+                    ammoReq: r.ammoReq || null,
+                    excludeIds: r.excludeIds || null,
+                    inputRule: r.inputRule || null,
+                    note: r.note || ''
+                };
             });
 
-            grouped.forEach(skillRows => {
-                const first = skillRows[0];
-                let skill = matchSkill(first);
-                const isNewSkill = !skill;
+            skill.csvRules = normalizedRules;
+            if (isNewSkill && first.sector) skill.sector = first.sector;
 
-                if (!skill) {
-                    const mappedId = first.id || `csv_${normalizeCsvHeader(first.name)}`;
-                    skill = {
-                        id: mappedId,
-                        csvId: first.id || mappedId,
-                        sector: first.sector || 'misc',
-                        name: first.name || first.id,
-                        type: 'select',
-                        max: 0,
-                        defaultVal: 0,
-                        defaultUptime: 100,
-                        levels: []
-                    };
-                    merged.push(skill);
-                    registerSkillMaps(skill);
-                } else {
-                    if (first.id && !skill.csvId) {
-                        skill.csvId = first.id;
-                        byCsvId.set(first.id.toLowerCase(), skill);
-                    }
-                    if (first.name && !skill.name) skill.name = first.name;
-                }
+            const hasAllWeapons = normalizedRules.some(r => r.weapons === null);
+            if (hasAllWeapons) {
+                skill.weapons = null;
+            } else {
+                const union = new Set();
+                normalizedRules.forEach(r => (r.weapons || []).forEach(w => union.add(w)));
+                if (union.size > 0) skill.weapons = Array.from(union);
+            }
 
-                const normalizedRules = skillRows.map(r => {
-                    const weapons = parseCsvWeaponList(r.weaponsRaw);
-                    return {
-                        cond: r.condRaw,
-                        condName: r.condName || r.condRaw,
-                        subCond: r.subCondRaw || '',
-                        subCondName: r.subCondName || r.subCondRaw || '',
-                        weapons: (weapons === undefined || weapons === null) ? null : weapons,
-                        atk_mult: r.atk_mult?.[0] ?? 1,
-                        atk_add: r.atk_add?.[0] ?? 0,
-                        elem_mult: r.elem_mult?.[0] ?? 1,
-                        elem_add: r.elem_add?.[0] ?? 0,
-                        affinity_pct: r.affinity_pct?.[0] ?? 0,
-                        phy_dam_mult: r.phy_dam_mult?.[0] ?? 1,
-                        elem_dam_mult: r.elem_dam_mult?.[0] ?? 1,
-                        crit_mult: r.crit_mult?.[0] ?? 1,
-                        elem_crit_mult: r.elem_crit_mult?.[0] ?? 1,
-                        critOnly: Boolean(r.critOnly),
-                        elemAddReq: r.elemAddReq || null,
-                        sharpnessReq: r.sharpnessReq || null,
-                        ammoReq: r.ammoReq || null,
-                        excludeIds: r.excludeIds || null,
-                        inputRule: r.inputRule || null,
-                        note: r.note || ''
-                    };
-                });
-
-                skill.csvRules = normalizedRules;
-                if (isNewSkill && first.sector) skill.sector = first.sector;
-
-                const hasAllWeapons = normalizedRules.some(r => r.weapons === null);
-                if (hasAllWeapons) {
-                    skill.weapons = null;
-                } else {
-                    const union = new Set();
-                    normalizedRules.forEach(r => (r.weapons || []).forEach(w => union.add(w)));
-                    if (union.size > 0) skill.weapons = Array.from(union);
-                }
-
-                const hasInputRule = normalizedRules.some(r => r.cond.toLowerCase() === 'input' || r.inputRule);
-                if (hasInputRule) {
-                    const ir = normalizedRules.find(r => r.inputRule)?.inputRule || { min: 0, max: 100, step: 1, formulas: [] };
-                    skill.type = 'number';
-                    skill.min = ir.min;
-                    skill.max = ir.max;
-                    skill.step = ir.step;
-                    skill.defaultVal = first.defaultVal ?? ir.min ?? 0;
-                    skill.levels = [];
-                    patchedCount++;
-                    return;
-                }
-
-                const condMap = new Map();
-                normalizedRules.forEach(r => {
-                    if (!condMap.has(r.cond)) {
-                        condMap.set(r.cond, { cond: r.cond, label: r.condName || r.cond });
-                    }
-                });
-                const condKeys = Array.from(condMap.keys());
-                const isOffCond = (k) => ['0', 'off', 'none', '미발동'].includes(String(k).toLowerCase());
-                const hasOff = condKeys.some(isOffCond);
-
-                const orderedConds = [];
-                if (hasOff) {
-                    condKeys.filter(isOffCond).forEach(k => orderedConds.push(condMap.get(k)));
-                    condKeys.filter(k => !isOffCond(k)).forEach(k => orderedConds.push(condMap.get(k)));
-                } else {
-                    orderedConds.push({ cond: 'off', label: '미발동' });
-                    condKeys.forEach(k => orderedConds.push(condMap.get(k)));
-                }
-
-                const subCondMap = new Map();
-                normalizedRules.forEach(r => {
-                    if (r.subCond && !subCondMap.has(r.subCond)) {
-                        subCondMap.set(r.subCond, r.subCondName || r.subCond);
-                    }
-                });
-
-                if (subCondMap.size > 0) {
-                    skill.type = 'dual';
-                    skill.subOptionKeys = Array.from(subCondMap.keys());
-                    skill.subOptions = Array.from(subCondMap.values());
-                    if (skill.defaultSubVal === undefined || skill.defaultSubVal >= skill.subOptions.length) {
-                        skill.defaultSubVal = 0;
-                    }
-                    if (skill.id === 'burst') {
-                        const hit5Idx = skill.subOptionKeys.findIndex(k => k === 'hit5');
-                        if (hit5Idx !== -1) skill.defaultSubVal = hit5Idx;
-                    }
-                } else if (orderedConds.length === 2 && isOffCond(orderedConds[0].cond) && ['on', '1', 'active', '발동'].includes(String(orderedConds[1].cond).toLowerCase())) {
-                    skill.type = 'toggle';
-                } else if (orderedConds.every((c, i) => String(c.cond) === String(i))) {
-                    skill.type = 'level';
-                } else {
-                    skill.type = 'select';
-                }
-
-                skill.levels = orderedConds.map(c => {
-                    const baseRule = normalizedRules.find(r => r.cond === c.cond && (!r.subCond || r.subCond === skill.subOptionKeys?.[0]));
-                    return {
-                        cond: c.cond,
-                        label: c.label,
-                        atk_add: baseRule?.atk_add ?? 0,
-                        atk_mult: baseRule?.atk_mult ?? 1,
-                        affinity_pct: baseRule?.affinity_pct ?? 0,
-                        elem_add: baseRule?.elem_add ?? 0,
-                        elem_mult: baseRule?.elem_mult ?? 1,
-                        phy_dam_mult: baseRule?.phy_dam_mult ?? 1,
-                        elem_dam_mult: baseRule?.elem_dam_mult ?? 1,
-                        crit_mult: baseRule?.crit_mult ?? 1,
-                        elem_crit_mult: baseRule?.elem_crit_mult ?? 1
-                    };
-                });
-                skill.max = Math.max(0, skill.levels.length - 1);
-                if (skill.defaultVal > skill.max) skill.defaultVal = 0;
-
-                if (normalizedRules.some(r => r.critOnly)) skill.critOnly = true;
-                const noteSample = normalizedRules.find(r => r.note)?.note;
-                if (noteSample) skill.note = noteSample;
-                if (ALWAYS_ON_SKILL_IDS.has(skill.id)) {
-                    skill.defaultUptime = null;
-                }
+            const hasInputRule = normalizedRules.some(r => r.cond.toLowerCase() === 'input' || r.inputRule);
+            if (hasInputRule) {
+                const ir = normalizedRules.find(r => r.inputRule)?.inputRule || { min: 0, max: 100, step: 1, formulas: [] };
+                skill.type = 'number';
+                skill.min = ir.min;
+                skill.max = ir.max;
+                skill.step = ir.step;
+                skill.defaultVal = first.defaultVal ?? ir.min ?? 0;
+                skill.levels = [];
                 patchedCount++;
+                return;
+            }
+
+            const condMap = new Map();
+            normalizedRules.forEach(r => {
+                if (!condMap.has(r.cond)) {
+                    condMap.set(r.cond, { cond: r.cond, label: r.condName || r.cond });
+                }
             });
-        }
+            const condKeys = Array.from(condMap.keys());
+            const isOffCond = (k) => ['0', 'off', 'none', '미발동'].includes(String(k).toLowerCase());
+            const hasOff = condKeys.some(isOffCond);
+
+            const orderedConds = [];
+            if (hasOff) {
+                condKeys.filter(isOffCond).forEach(k => orderedConds.push(condMap.get(k)));
+                condKeys.filter(k => !isOffCond(k)).forEach(k => orderedConds.push(condMap.get(k)));
+            } else {
+                orderedConds.push({ cond: 'off', label: '미발동' });
+                condKeys.forEach(k => orderedConds.push(condMap.get(k)));
+            }
+
+            const subCondMap = new Map();
+            normalizedRules.forEach(r => {
+                if (r.subCond && !subCondMap.has(r.subCond)) {
+                    subCondMap.set(r.subCond, r.subCondName || r.subCond);
+                }
+            });
+
+            if (subCondMap.size > 0) {
+                skill.type = 'dual';
+                skill.subOptionKeys = Array.from(subCondMap.keys());
+                skill.subOptions = Array.from(subCondMap.values());
+                if (skill.defaultSubVal === undefined || skill.defaultSubVal >= skill.subOptions.length) {
+                    skill.defaultSubVal = 0;
+                }
+                if (skill.id === 'burst') {
+                    const hit5Idx = skill.subOptionKeys.findIndex(k => k === 'hit5');
+                    if (hit5Idx !== -1) skill.defaultSubVal = hit5Idx;
+                }
+            } else if (orderedConds.length === 2 && isOffCond(orderedConds[0].cond) && ['on', '1', 'active', '발동'].includes(String(orderedConds[1].cond).toLowerCase())) {
+                skill.type = 'toggle';
+            } else if (orderedConds.every((c, i) => String(c.cond) === String(i))) {
+                skill.type = 'level';
+            } else {
+                skill.type = 'select';
+            }
+
+            skill.levels = orderedConds.map(c => {
+                const baseRule = normalizedRules.find(r => r.cond === c.cond && (!r.subCond || r.subCond === skill.subOptionKeys?.[0]));
+                return {
+                    cond: c.cond,
+                    label: c.label,
+                    atk_add: baseRule?.atk_add ?? 0,
+                    atk_mult: baseRule?.atk_mult ?? 1,
+                    affinity_pct: baseRule?.affinity_pct ?? 0,
+                    elem_add: baseRule?.elem_add ?? 0,
+                    elem_mult: baseRule?.elem_mult ?? 1,
+                    phy_dam_mult: baseRule?.phy_dam_mult ?? 1,
+                    elem_dam_mult: baseRule?.elem_dam_mult ?? 1,
+                    crit_mult: baseRule?.crit_mult ?? 1,
+                    elem_crit_mult: baseRule?.elem_crit_mult ?? 1
+                };
+            });
+            skill.max = Math.max(0, skill.levels.length - 1);
+            if (skill.defaultVal > skill.max) skill.defaultVal = 0;
+
+            if (normalizedRules.some(r => r.critOnly)) skill.critOnly = true;
+            const noteSample = normalizedRules.find(r => r.note)?.note;
+            if (noteSample) skill.note = noteSample;
+            if (ALWAYS_ON_SKILL_IDS.has(skill.id)) {
+                skill.defaultUptime = null;
+            }
+            patchedCount++;
+        });
 
         if (patchedCount === 0) return null;
         return { skills: merged, patchedCount };
@@ -2301,11 +2227,24 @@
             pendingSkillStatesRestore = null;
         }
         externalDataMeta.skills.source = 'csv';
-        externalDataMeta.skills.count = merged.skills.filter(s => s.type !== 'ref').length;
+        externalDataMeta.skills.count = merged.patchedCount;
         externalDataMeta.skills.error = '';
         externalDataMeta.skills.initialized = true;
         updateDataSourceStatusUI();
         return true;
+    }
+
+    function populateWeaponTypeSelects() {
+        const html = Object.entries(WEAPON_TYPE_NAMES)
+            .map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
+            .join('');
+        ['weaponType', 'artianWeaponType'].forEach(id => {
+            const el = getElement(id);
+            if (!el) return;
+            const prev = el.value;
+            el.innerHTML = html;
+            el.value = WEAPON_TYPE_NAMES[prev] ? prev : 'GS';
+        });
     }
 
     function populateSharpnessSelect(preferredKey = 'white') {
@@ -2961,7 +2900,7 @@
             if (!container) return;
             const items = (appState.gameDB?.skills || DB.skills || []).filter(item => {
                 if (item.sector !== sectorKey) return false;
-                if (item.type !== 'ref' && !isSkillAvailableForWeapon(item, wType)) return false;
+                if (!isSkillAvailableForWeapon(item, wType)) return false;
                 if (appState.hideAllNonMeta && (NON_META_SKILL_IDS.has(item.id) || NON_META_SKILL_IDS.has(item.name))) {
                     const st = appState.itemStates[item.id];
                     if (!st || (parseFloat(st.val) || 0) <= 0) return false;
@@ -2970,17 +2909,6 @@
             });
 
             container.innerHTML = items.map(item => {
-                if (item.type === 'ref') {
-                    return `
-                        <div class="sector-grid-row px-2.5 py-1.5">
-                            <div class="font-semibold text-slate-700 truncate">${escapeHtml(item.name)}</div>
-                            <div class="text-center text-[10px] text-mh-muted">-</div>
-                            <div id="valDisplay_${escapeHtml(item.id)}" class="flex flex-col items-center justify-center leading-tight text-[11px]"><span class="text-mh-muted">${escapeHtml(item.refText || '')}</span></div>
-                            <div class="text-right text-mh-muted text-[10px]">상시</div>
-                        </div>
-                    `;
-                }
-
                 const st = appState.itemStates[item.id] || { val: 0, subVal: 0, uptime: 100 };
                 const isActive = (parseFloat(st.val) || 0) > 0;
                 const activeCls = getInputActiveClass(isActive, 'sky');
@@ -3051,7 +2979,7 @@
 
     function onItemInput(id) {
         const item = appState.gameDB.skills.find(x => x.id === id);
-        if (!item || item.type === 'ref') return;
+        if (!item) return;
 
         const ctrlEl = getElement(`ctrl_${id}`);
         const subCtrlEl = getElement(`subCtrl_${id}`);
@@ -3324,38 +3252,19 @@
     }
 
     function syncStateFromDOM() {
-        STATE.weapon.type = getElement('weaponType')?.value || 'GS';
-        STATE.weapon.presetId = getElement('weaponPresetSelect')?.value || '';
-        STATE.weapon.weapon_atk = sanitizeNumber(getElement('weapon_atk')?.value, 0, 0, 2000);
-        STATE.weapon.weapon_elem = sanitizeNumber(getElement('weapon_elem')?.value, 0, 0, 2000);
-        STATE.weapon.elementType = getElement('elementType')?.value || 'fire';
-        STATE.weapon.weapon_aff = sanitizeNumber(getElement('weapon_aff')?.value, 0, -100, 100);
+        STATE_FIELDS.forEach(f => {
+            if (!f.dom) return;
+            const raw = getElement(f.dom)?.value;
+            let val;
+            if (f.type === 'num') val = sanitizeNumber(raw, f.def, f.min, f.max);
+            else if (f.type === 'int') val = Number(raw || f.def);
+            else val = raw || f.def;
+            STATE[f.sec][f.prop] = val;
+        });
 
-        const sharpKey = getElement('sharpness')?.value || 'white';
+        const sharpKey = STATE.sharpness.key;
         STATE.sharpness.key = SHARPNESS_DATA[sharpKey] ? sharpKey : 'white';
         STATE.sharpness.isSpecial = Boolean(DB.sharpness.special?.[STATE.sharpness.key]);
-
-        STATE.weaponBuff.value = getElement('weaponBuffActive')?.value || '0';
-        STATE.weaponBuff.uptime = sanitizeNumber(getElement('weaponBuffUptime')?.value, 100, 0, 100);
-        STATE.weaponBuff.value2 = getElement('weaponBuffActive2')?.value || '0';
-        STATE.weaponBuff.uptime2 = sanitizeNumber(getElement('weaponBuffUptime2')?.value, 100, 0, 100);
-        STATE.weaponBuff.bgRapidFire = Number(getElement('bgRapidFire')?.value || 0);
-        STATE.weaponBuff.bgChaseShot = Number(getElement('bgChaseShot')?.value || 0);
-        STATE.weaponBuff.bowCoating = getElement('bowCoating')?.value || 'power';
-        STATE.weaponBuff.bowCoatingUptime = sanitizeNumber(getElement('bowCoatingUptime')?.value, 100, 0, 100);
-
-        STATE.context.enrageMultiplier = sanitizeNumber(getElement('enrageMultiplier')?.value, 1.00, 0.80, 1.20);
-        STATE.context.phy_hz = sanitizeNumber(getElement('phy_hz')?.value, 0, 0, 200);
-        STATE.context.elem_hz = sanitizeNumber(getElement('elem_hz')?.value, 0, 0, 200);
-        STATE.context.motionPreset = getElement('motionPresetSelect')?.value || 'manual';
-        STATE.context.phy_mv = sanitizeNumber(getElement('phy_mv')?.value, 0, 0, 1000);
-        STATE.context.elem_mv = sanitizeNumber(getElement('elem_mv')?.value, 0, 0, 10);
-        STATE.context.glShellType = getElement('glShellType')?.value || 'normal';
-        STATE.context.glShellPower = getElement('glShellPower')?.value || 'normal';
-        STATE.context.bgAmmoType = getElement('bgAmmoType')?.value || '';
-        STATE.context.bgAmmoLevel = getElement('bgAmmoLevel')?.value || '';
-        STATE.context.bowArrowType = getElement('bowArrowType')?.value || '';
-        STATE.context.bowChargeLevel = getElement('bowChargeLevel')?.value || '';
     }
 
     function resolveSkillEffect(item, st, wType, ctx = {}) {
@@ -3368,7 +3277,7 @@
             displayLines: [], noteMsg: ''
         };
 
-        if (item.type === 'ref' || val <= 0) return eff;
+        if (val <= 0) return eff;
 
         let atk_add = 0, atk_mult = 1, affinity_pct = 0, elem_add = 0, elem_mult = 1;
         let phy_dam_mult = 1, elem_dam_mult = 1, crit_mult = 0, elem_crit_mult = 0;
@@ -3536,7 +3445,7 @@
         };
 
         appState.gameDB.skills.forEach(item => {
-            if (item.type === 'ref' || !isSkillAvailableForWeapon(item, wType)) return;
+            if (!isSkillAvailableForWeapon(item, wType)) return;
             const st = appState.itemStates[item.id];
             const eff = resolveSkillEffect(item, st, wType, restrictCtx);
 
@@ -3559,19 +3468,6 @@
                 } else {
                     valEl.innerHTML = `<span class="text-mh-muted">-</span>`;
                 }
-            }
-        });
-
-        appState.gameDB.skills.filter(item => item.type === 'ref').forEach(refItem => {
-            const targetEl = getElement(`valDisplay_${refItem.id}`);
-            const targetSkill = appState.gameDB.skills.find(s => s.id === refItem.refId);
-            if (!targetEl || !targetSkill) return;
-            const st = appState.itemStates[targetSkill.id];
-            const eff = resolveSkillEffect(targetSkill, st, wType, restrictCtx);
-            if (eff.affinity_pct !== 0) {
-                targetEl.innerHTML = `<span class="text-amber-800 font-bold whitespace-nowrap">회심률 +${eff.affinity_pct.toFixed(0)}%</span>`;
-            } else {
-                targetEl.innerHTML = `<span class="text-mh-muted whitespace-nowrap">${escapeHtml(refItem.refText)}</span>`;
             }
         });
 
@@ -3687,43 +3583,49 @@
         scheduleAutoSaveState();
     }
 
+    const STATE_FIELDS = [
+        { snap: 'weaponType', sec: 'weapon', prop: 'type', dom: 'weaponType', type: 'str', def: 'GS' },
+        { snap: 'weaponPreset', sec: 'weapon', prop: 'presetId', dom: 'weaponPresetSelect', type: 'str', def: '' },
+        { snap: 'weapon_atk', sec: 'weapon', prop: 'weapon_atk', dom: 'weapon_atk', type: 'num', def: 0, min: 0, max: 2000 },
+        { snap: 'weapon_elem', sec: 'weapon', prop: 'weapon_elem', dom: 'weapon_elem', type: 'num', def: 0, min: 0, max: 2000 },
+        { snap: 'elementType', sec: 'weapon', prop: 'elementType', dom: 'elementType', type: 'str', def: 'fire' },
+        { snap: 'weapon_aff', sec: 'weapon', prop: 'weapon_aff', dom: 'weapon_aff', type: 'num', def: 0, min: -100, max: 100 },
+        { snap: 'sharpness', sec: 'sharpness', prop: 'key', dom: 'sharpness', type: 'str', def: 'white' },
+        { snap: 'weaponBuff', sec: 'weaponBuff', prop: 'value', dom: 'weaponBuffActive', type: 'str', def: '0' },
+        { snap: 'weaponBuffUptime', sec: 'weaponBuff', prop: 'uptime', dom: 'weaponBuffUptime', type: 'num', def: 100, min: 0, max: 100 },
+        { snap: 'weaponBuff2', sec: 'weaponBuff', prop: 'value2', dom: 'weaponBuffActive2', type: 'str', def: '0' },
+        { snap: 'weaponBuffUptime2', sec: 'weaponBuff', prop: 'uptime2', dom: 'weaponBuffUptime2', type: 'num', def: 100, min: 0, max: 100 },
+        { snap: 'bgRapidFire', sec: 'weaponBuff', prop: 'bgRapidFire', dom: 'bgRapidFire', type: 'int', def: 0 },
+        { snap: 'bgChaseShot', sec: 'weaponBuff', prop: 'bgChaseShot', dom: 'bgChaseShot', type: 'int', def: 0 },
+        { snap: 'bowCoating', sec: 'weaponBuff', prop: 'bowCoating', dom: 'bowCoating', type: 'str', def: 'power' },
+        { snap: 'bowCoatingUptime', sec: 'weaponBuff', prop: 'bowCoatingUptime', dom: 'bowCoatingUptime', type: 'num', def: 100, min: 0, max: 100 },
+        { snap: 'enrageMultiplier', sec: 'context', prop: 'enrageMultiplier', dom: 'enrageMultiplier', type: 'num', def: 1.00, min: 0.80, max: 1.20 },
+        { snap: 'phy_hz', sec: 'context', prop: 'phy_hz', dom: 'phy_hz', type: 'num', def: 0, min: 0, max: 200 },
+        { snap: 'elem_hz', sec: 'context', prop: 'elem_hz', dom: 'elem_hz', type: 'num', def: 0, min: 0, max: 200 },
+        { snap: 'motionPreset', sec: 'context', prop: 'motionPreset', dom: 'motionPresetSelect', type: 'str', def: 'manual' },
+        { snap: 'phy_mv', sec: 'context', prop: 'phy_mv', dom: 'phy_mv', type: 'num', def: 0, min: 0, max: 1000 },
+        { snap: 'elem_mv', sec: 'context', prop: 'elem_mv', dom: 'elem_mv', type: 'num', def: 0, min: 0, max: 10 },
+        { snap: 'glShellType', sec: 'context', prop: 'glShellType', dom: 'glShellType', type: 'str', def: 'normal' },
+        { snap: 'glShellPower', sec: 'context', prop: 'glShellPower', dom: 'glShellPower', type: 'str', def: 'normal' },
+        { snap: 'bgAmmoType', sec: 'context', prop: 'bgAmmoType', dom: 'bgAmmoType', type: 'str', def: '' },
+        { snap: 'bgAmmoLevel', sec: 'context', prop: 'bgAmmoLevel', dom: 'bgAmmoLevel', type: 'str', def: '' },
+        { snap: 'bowArrowType', sec: 'context', prop: 'bowArrowType', dom: 'bowArrowType', type: 'str', def: '' },
+        { snap: 'bowChargeLevel', sec: 'context', prop: 'bowChargeLevel', dom: 'bowChargeLevel', type: 'str', def: '' }
+    ];
+
     function captureCurrentStateSnapshot() {
         syncStateFromDOM();
-        return {
-            weaponType: STATE.weapon.type,
-            weaponPreset: STATE.weapon.presetId,
-            weapon_atk: STATE.weapon.weapon_atk,
-            weapon_elem: STATE.weapon.weapon_elem,
-            elementType: STATE.weapon.elementType,
-            weapon_aff: STATE.weapon.weapon_aff,
-            sharpness: STATE.sharpness.key,
-            weaponBuff: STATE.weaponBuff.value,
-            weaponBuffUptime: STATE.weaponBuff.uptime,
-            weaponBuff2: STATE.weaponBuff.value2,
-            weaponBuffUptime2: STATE.weaponBuff.uptime2,
-            bgRapidFire: STATE.weaponBuff.bgRapidFire,
-            bgChaseShot: STATE.weaponBuff.bgChaseShot,
-            bowCoating: STATE.weaponBuff.bowCoating,
-            bowCoatingUptime: STATE.weaponBuff.bowCoatingUptime,
-            enrageMultiplier: STATE.context.enrageMultiplier,
-            phy_hz: STATE.context.phy_hz,
-            elem_hz: STATE.context.elem_hz,
-            motionPreset: STATE.context.motionPreset,
-            phy_mv: STATE.context.phy_mv,
-            elem_mv: STATE.context.elem_mv,
-            glShellType: STATE.context.glShellType,
-            glShellPower: STATE.context.glShellPower,
-            bgAmmoType: STATE.context.bgAmmoType,
-            bgAmmoLevel: STATE.context.bgAmmoLevel,
-            bowArrowType: STATE.context.bowArrowType,
-            bowChargeLevel: STATE.context.bowChargeLevel,
-            monsterName: STATE.context.monsterName,
-            partName: STATE.context.partName,
-            monsterState: STATE.context.monsterState,
-            hitzoneManualOverride: STATE.context.hitzoneManualOverride,
-            skills: cloneData(STATE.skills),
-            result: appState.lastCalculatedResult ? { ...appState.lastCalculatedResult } : null
-        };
+        const snap = {};
+        STATE_FIELDS.forEach(f => {
+            snap[f.snap] = STATE[f.sec][f.prop];
+        });
+        snap.monsterName = STATE.context.monsterName;
+        snap.partName = STATE.context.partName;
+        snap.monsterState = STATE.context.monsterState;
+        snap.hitzoneManualOverride = STATE.context.hitzoneManualOverride;
+        snap.skills = cloneData(STATE.skills);
+        snap.result = appState.lastCalculatedResult ? { ...appState.lastCalculatedResult } : null;
+        return snap;
     }
 
     function applyStateSnapshot(snap) {
@@ -3751,28 +3653,15 @@
         if (titleEl) titleEl.textContent = WEAPON_TYPE_NAMES[wType] || wType;
         refreshWeaponSpecificUI();
 
-        if (snap.weaponPreset && getElement('weaponPresetSelect')) {
-            getElement('weaponPresetSelect').value = snap.weaponPreset;
-        }
-        if (getElement('weapon_atk') && snap.weapon_atk !== undefined) getElement('weapon_atk').value = snap.weapon_atk;
-        if (getElement('weapon_elem') && snap.weapon_elem !== undefined) getElement('weapon_elem').value = snap.weapon_elem;
-        if (getElement('elementType') && snap.elementType) {
-            getElement('elementType').value = snap.elementType;
-            onElementTypeChange(false);
-        }
-        if (getElement('weapon_aff') && snap.weapon_aff !== undefined) getElement('weapon_aff').value = snap.weapon_aff;
-        if (snap.sharpness && SHARPNESS_DATA[snap.sharpness] && getElement('sharpness')) {
-            getElement('sharpness').value = snap.sharpness;
-        }
-        if (getElement('weaponBuffActive') && snap.weaponBuff !== undefined) getElement('weaponBuffActive').value = snap.weaponBuff;
-        if (getElement('weaponBuffUptime') && snap.weaponBuffUptime !== undefined) getElement('weaponBuffUptime').value = snap.weaponBuffUptime;
-        if (getElement('weaponBuffActive2') && snap.weaponBuff2 !== undefined) getElement('weaponBuffActive2').value = snap.weaponBuff2;
-        if (getElement('weaponBuffUptime2') && snap.weaponBuffUptime2 !== undefined) getElement('weaponBuffUptime2').value = snap.weaponBuffUptime2;
-        if (getElement('enrageMultiplier') && snap.enrageMultiplier !== undefined) getElement('enrageMultiplier').value = Number(snap.enrageMultiplier).toFixed(2);
-        if (getElement('phy_hz') && snap.phy_hz !== undefined) getElement('phy_hz').value = snap.phy_hz;
-        if (getElement('elem_hz') && snap.elem_hz !== undefined) getElement('elem_hz').value = snap.elem_hz;
-        if (getElement('phy_mv') && snap.phy_mv !== undefined) getElement('phy_mv').value = snap.phy_mv;
-        if (getElement('elem_mv') && snap.elem_mv !== undefined) getElement('elem_mv').value = snap.elem_mv;
+        STATE_FIELDS.forEach(f => {
+            if (f.snap === 'weaponType' || !f.dom || snap[f.snap] === undefined) return;
+            if (f.snap === 'sharpness' && !SHARPNESS_DATA[snap.sharpness]) return;
+            const el = getElement(f.dom);
+            if (!el) return;
+            if (f.snap === 'enrageMultiplier') el.value = Number(snap[f.snap]).toFixed(2);
+            else el.value = snap[f.snap];
+            if (f.snap === 'elementType') onElementTypeChange(false);
+        });
 
         if (monsterDataMeta.initialized) {
             populateMonsterSelect(snap.monsterName || '', snap.partName || '', snap.monsterState || '', Boolean(snap.hitzoneManualOverride));
@@ -4064,34 +3953,39 @@
     }
 
     function initArtianSelectors() {
+        const slotsContainer = getElement('artianReinforceSlotsContainer');
+        if (slotsContainer && slotsContainer.children.length === 0) {
+            slotsContainer.innerHTML = Array.from({ length: 5 }, (_, idx) => {
+                const i = idx + 1;
+                return `
+                    <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
+                        <span class="font-bold text-slate-700">슬롯 ${i}</span>
+                        <select id="artianReinforce${i}" onchange="onArtianReinforceTypeChange(${i})" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
+                        <select id="artianReinforceLv${i}" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
+                    </div>`;
+            }).join('');
+        }
+
         const wType = getElement('artianWeaponType')?.value || 'GS';
-        const availReinforce = ARTIAN_DB.reinforcements.filter(r => r.weapons === null || r.weapons.includes(wType));
-        const typeMap = new Map();
-        availReinforce.forEach(r => {
-            if (!typeMap.has(r.id)) typeMap.set(r.id, { id: r.id, name: r.name, levels: [] });
-            typeMap.get(r.id).levels.push(r.level);
+        const available = [];
+        const seen = new Set();
+        ARTIAN_DB.reinforcements.forEach(r => {
+            if (r.weapons === null || r.weapons.includes(wType)) {
+                if (!seen.has(r.id)) {
+                    seen.add(r.id);
+                    available.push({ id: r.id, name: r.name });
+                }
+            }
         });
-        const typeList = Array.from(typeMap.values());
 
         for (let i = 1; i <= 5; i++) {
             const typeSel = getElement(`artianReinforce${i}`);
-            const lvSel = getElement(`artianReinforceLv${i}`);
-            if (!typeSel || !lvSel) continue;
-
-            if (typeList.length > 0) {
-                const prevType = typeSel.value;
-                typeSel.innerHTML = typeList.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
-                typeSel.value = typeMap.has(prevType) ? prevType : typeList[0].id;
-                const curLevels = typeMap.get(typeSel.value)?.levels || ['1'];
-                const prevLv = lvSel.value;
-                lvSel.innerHTML = curLevels.map(lv => `<option value="${escapeHtml(lv)}">${escapeHtml(lv)}</option>`).join('');
-                lvSel.value = curLevels.includes(prevLv) ? prevLv : curLevels[curLevels.length - 1];
-            } else {
-                typeSel.innerHTML = `<option value="reinforcement_attack_boost">공격력 강화</option>`;
-                lvSel.innerHTML = `<option value="1">1</option>`;
-            }
+            if (!typeSel) continue;
+            const prev = typeSel.value;
+            typeSel.innerHTML = available.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
+            typeSel.value = available.some(a => a.id === prev) ? prev : (available[0]?.id || '');
+            onArtianReinforceTypeChange(i);
         }
-        updateArtianPreview();
     }
 
     function onArtianReinforceTypeChange(slot) {
@@ -4249,6 +4143,7 @@
         appState.gameDB = cloneData(DB);
         loadCustomWeapons();
         initDefaultItemStates();
+        populateWeaponTypeSelects();
         populateSharpnessSelect('white');
         syncThemeToggleUI();
         initArtianSelectors();
