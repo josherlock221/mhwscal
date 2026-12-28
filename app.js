@@ -2157,9 +2157,10 @@ if (!keep) applyWeaponPreset(false);
         if (recalc) calculateDamage();
     }
 
-    function onSharpnessChange(updateSharpnessSelectStyle();) {
-        calculateDamage();
-    }
+    function onSharpnessChange() {
+    updateSharpnessSelectStyle();
+    calculateDamage();
+}
 
     function onBowgunModeChange() {
         syncBowgunAmmoSelectors();
