@@ -3915,12 +3915,12 @@
         }
         const nonCritTotal = nonCritPhyDam + nonCritElemDam;
 
-        const critPhyDam = glShellMotion ? nonCritPhyDam : nonCritPhyDam * effectiveCritMult;
-        const critElemDam = glShellMotion ? nonCritElemDam : nonCritElemDam * effectiveCritElemMult;
+        const critPhyDam = ignoreCrit ? nonCritPhyDam : nonCritPhyDam * effectiveCritMult;
+        const critElemDam = ignoreCrit ? nonCritElemDam : nonCritElemDam * effectiveCritElemMult;
         const critTotal = critPhyDam + critElemDam;
 
-        const phy_dam = glShellMotion ? nonCritPhyDam : nonCritPhyDam * expectedCritMult;
-        const elem_dam = glShellMotion ? nonCritElemDam : nonCritElemDam * expectedElemCritMult;
+        const phy_dam = ignoreCrit ? nonCritPhyDam : nonCritPhyDam * expectedCritMult;
+        const elem_dam = ignoreCrit ? nonCritElemDam : nonCritElemDam * expectedElemCritMult;
         const expectedTotal = phy_dam + elem_dam;
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
