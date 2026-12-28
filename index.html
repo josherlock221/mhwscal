@@ -910,19 +910,19 @@
                         <div class="p-3.5 text-xs">
                             <div class="grid grid-cols-4 gap-1.5">
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="normal" checked onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianFocus" value="normal" checked onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>기본</span>
                                 </label>
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="attack" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianFocus" value="attack" onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>공격</span>
                                 </label>
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="element" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianFocus" value="element" onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>속성</span>
                                 </label>
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="affinity" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianFocus" value="affinity" onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>회심</span>
                                 </label>
                             </div>
@@ -1000,7 +1000,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-mh-muted font-bold shrink-0">격화</span>
-                            <span id="artianAwakeningBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                            <span id="artianFocusBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-mh-muted font-bold shrink-0">복원 보너스</span>
@@ -1509,12 +1509,9 @@
             bgAmmoLevel: '',
             bowArrowType: '',
             bowChargeLevel: '',
-            monsterId: '',
             monsterName: '',
             partName: '',
             monsterState: '',
-            monsterPart: '',
-            monsterSubPart: '',
             hitzoneManualOverride: false
         }
     };
@@ -2452,27 +2449,29 @@
         const wIdx = headerNorm.findIndex(h => ['weapon', '무기', '무기종류'].includes(h));
         const sIdx = headerNorm.findIndex(h => ['skill', 'skillname', '스킬', '스킬명'].includes(h));
         const eIdx = headerNorm.findIndex(h => ['enabled', 'active', 'allowed', '활성', '사용'].includes(h));
-        if (wIdx === -1 || sIdx === -1) return map;
 
-        for (let i = 1; i < rows.length; i++) {
-            const r = rows[i];
-            const weaponRaw = String(r[wIdx] || '').trim();
-            const skillName = String(r[sIdx] || '').trim();
-            if (!weaponRaw || !skillName) continue;
-            const enabled = eIdx === -1 ? true : (Number(String(r[eIdx] ?? '0').trim()) === 1);
-            if (!enabled) continue;
-            const code = normalizeWeaponCode(weaponRaw) || weaponRaw;
-            if (!map[code]) map[code] = new Set();
-            map[code].add(skillName);
+        if (wIdx !== -1 && sIdx !== -1) {
+            for (let r = 1; r < rows.length; r++) {
+                const cols = rows[r];
+                const wCode = normalizeWeaponCode(cols[wIdx]);
+                const skillName = String(cols[sIdx] || '').trim();
+                if (!wCode || !skillName) continue;
+                if (eIdx !== -1) {
+                    const enabled = parseCsvBoolean(cols[eIdx]);
+                    if (enabled === false) continue;
+                }
+                if (!map[wCode]) map[wCode] = new Set();
+                map[wCode].add(skillName);
+            }
         }
         return map;
     }
 
-    async function loadWeaponSkillsCsv(forceReload = false) {
-        const meta = externalDataMeta.weaponSkills;
-        if (!forceReload && meta.initialized) return false;
+    async function loadSimpleCsv(metaKey, url, parseFn, onSuccess, forceReload = false) {
+        const meta = externalDataMeta[metaKey];
+        if (!meta || (!forceReload && meta.initialized)) return false;
 
-        const res = await fetchCsvText(DATA_CSV_URLS.weaponSkills);
+        const res = await fetchCsvText(url);
         if (!res.ok) {
             meta.source = 'empty';
             meta.count = 0;
@@ -2482,14 +2481,30 @@
             return false;
         }
 
-        const parsed = parseWeaponSkillsCsvText(res.text);
-        WEAPON_SKILL_MAP = parsed;
+        const parsed = parseFn(res.text);
+        const count = onSuccess(parsed);
+        if (count === null) {
+            meta.source = 'empty';
+            meta.count = 0;
+            meta.error = '파싱 결과 없음';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
         meta.source = 'csv';
-        meta.count = Object.values(parsed).reduce((sum, set) => sum + set.size, 0);
+        meta.count = count;
         meta.error = '';
         meta.initialized = true;
         updateDataSourceStatusUI();
         return true;
+    }
+
+    async function loadWeaponSkillsCsv(forceReload = false) {
+        return loadSimpleCsv('weaponSkills', DATA_CSV_URLS.weaponSkills, parseWeaponSkillsCsvText, (parsed) => {
+            WEAPON_SKILL_MAP = parsed;
+            return Object.values(parsed).reduce((sum, set) => sum + set.size, 0);
+        }, forceReload);
     }
 
     function parseWeaponMechanicsCsvText(csvText) {
@@ -2549,27 +2564,10 @@
     }
 
     async function loadWeaponMechanicsCsv(forceReload = false) {
-        const meta = externalDataMeta.weaponMechanics;
-        if (!forceReload && meta.initialized) return false;
-
-        const res = await fetchCsvText(DATA_CSV_URLS.weaponMechanics);
-        if (!res.ok) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = res.reason || '로드 실패';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        const parsed = parseWeaponMechanicsCsvText(res.text);
-        DB.weaponBuffs.weapons = parsed;
-        meta.source = 'csv';
-        meta.count = Object.keys(parsed).length;
-        meta.error = '';
-        meta.initialized = true;
-        updateDataSourceStatusUI();
-        return true;
+        return loadSimpleCsv('weaponMechanics', DATA_CSV_URLS.weaponMechanics, parseWeaponMechanicsCsvText, (parsed) => {
+            DB.weaponBuffs.weapons = parsed;
+            return Object.keys(parsed).length;
+        }, forceReload);
     }
 
     function parseGlShellCsvText(csvText) {
@@ -2631,38 +2629,13 @@
     }
 
     async function loadGlShellCsv(forceReload = false) {
-        const meta = externalDataMeta.glShell;
-        if (!forceReload && meta.initialized) return false;
-
-        const res = await fetchCsvText(DATA_CSV_URLS.glShell);
-        if (!res.ok) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = res.reason || '로드 실패';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        const parsed = parseGlShellCsvText(res.text);
-        if (parsed.count === 0) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = '파싱 결과 없음';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        GL_SHELL_MOTION_TABLE = parsed.table;
-        Object.assign(GL_SHELL_TYPE_LABELS, parsed.typeLabels);
-        Object.assign(GL_SHELL_POWER_LABELS, parsed.powerLabels);
-        meta.source = 'csv';
-        meta.count = parsed.count;
-        meta.error = '';
-        meta.initialized = true;
-        updateDataSourceStatusUI();
-        return true;
+        return loadSimpleCsv('glShell', DATA_CSV_URLS.glShell, parseGlShellCsvText, (parsed) => {
+            if (parsed.count === 0) return null;
+            GL_SHELL_MOTION_TABLE = parsed.table;
+            Object.assign(GL_SHELL_TYPE_LABELS, parsed.typeLabels);
+            Object.assign(GL_SHELL_POWER_LABELS, parsed.powerLabels);
+            return parsed.count;
+        }, forceReload);
     }
 
     function parseAmmoCsvText(csvText) {
@@ -2749,38 +2722,13 @@
     }
 
     async function loadAmmoCsv(forceReload = false) {
-        const meta = externalDataMeta.ammo;
-        if (!forceReload && meta.initialized) return false;
-
-        const res = await fetchCsvText(DATA_CSV_URLS.ammo);
-        if (!res.ok) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = res.reason || '로드 실패';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        const parsed = parseAmmoCsvText(res.text);
-        if (parsed.count === 0) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = '파싱 결과 없음';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        BOWGUN_AMMO_TABLES = parsed.tables;
-        Object.keys(BOWGUN_AMMO_LABELS).forEach(k => delete BOWGUN_AMMO_LABELS[k]);
-        Object.assign(BOWGUN_AMMO_LABELS, parsed.labels);
-        meta.source = 'csv';
-        meta.count = parsed.count;
-        meta.error = '';
-        meta.initialized = true;
-        updateDataSourceStatusUI();
-        return true;
+        return loadSimpleCsv('ammo', DATA_CSV_URLS.ammo, parseAmmoCsvText, (parsed) => {
+            if (parsed.count === 0) return null;
+            BOWGUN_AMMO_TABLES = parsed.tables;
+            Object.keys(BOWGUN_AMMO_LABELS).forEach(k => delete BOWGUN_AMMO_LABELS[k]);
+            Object.assign(BOWGUN_AMMO_LABELS, parsed.labels);
+            return parsed.count;
+        }, forceReload);
     }
 
     function parseArrowCsvText(csvText) {
@@ -2875,38 +2823,13 @@
     }
 
     async function loadArrowCsv(forceReload = false) {
-        const meta = externalDataMeta.arrow;
-        if (!forceReload && meta.initialized) return false;
-
-        const res = await fetchCsvText(DATA_CSV_URLS.arrow);
-        if (!res.ok) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = res.reason || '로드 실패';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        const parsed = parseArrowCsvText(res.text);
-        if (parsed.count === 0) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = '파싱 결과 없음';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        BOW_ARROW_TABLE = parsed.table;
-        Object.keys(BOW_ARROW_LABELS).forEach(k => delete BOW_ARROW_LABELS[k]);
-        Object.assign(BOW_ARROW_LABELS, parsed.labels);
-        meta.source = 'csv';
-        meta.count = parsed.count;
-        meta.error = '';
-        meta.initialized = true;
-        updateDataSourceStatusUI();
-        return true;
+        return loadSimpleCsv('arrow', DATA_CSV_URLS.arrow, parseArrowCsvText, (parsed) => {
+            if (parsed.count === 0) return null;
+            BOW_ARROW_TABLE = parsed.table;
+            Object.keys(BOW_ARROW_LABELS).forEach(k => delete BOW_ARROW_LABELS[k]);
+            Object.assign(BOW_ARROW_LABELS, parsed.labels);
+            return parsed.count;
+        }, forceReload);
     }
 
     let ARTIAN_DB = { focus: {}, reinforcements: [] };
@@ -2968,37 +2891,13 @@
     }
 
     async function loadArtianCsv(forceReload = false) {
-        const meta = externalDataMeta.artian;
-        if (!forceReload && meta.initialized) return false;
-
-        const res = await fetchCsvText(DATA_CSV_URLS.artian);
-        if (!res.ok) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = res.reason || '로드 실패';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        const parsed = parseArtianCsvText(res.text);
-        if (parsed.count === 0) {
-            meta.source = 'empty';
-            meta.count = 0;
-            meta.error = '파싱 결과 없음';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        ARTIAN_DB = { focus: parsed.focus, reinforcements: parsed.reinforcements };
-        meta.source = 'csv';
-        meta.count = parsed.count;
-        meta.error = '';
-        meta.initialized = true;
-        updateDataSourceStatusUI();
-        initArtianSelectors();
-        return true;
+        const ok = await loadSimpleCsv('artian', DATA_CSV_URLS.artian, parseArtianCsvText, (parsed) => {
+            if (parsed.count === 0) return null;
+            ARTIAN_DB = { focus: parsed.focus, reinforcements: parsed.reinforcements };
+            return parsed.count;
+        }, forceReload);
+        if (ok) initArtianSelectors();
+        return ok;
     }
 
     async function reloadAllExternalData(isManual = false) {
@@ -3045,29 +2944,6 @@
         MONSTER_PRESETS.length = 0;
         list.forEach(item => MONSTER_PRESETS.push(item));
         monsterDataMeta.count = MONSTER_PRESETS.length;
-    }
-
-    function normalizeMonsterParts(partsObj) {
-        const out = {};
-        if (!partsObj || typeof partsObj !== 'object') return out;
-        Object.entries(partsObj).forEach(([partName, statesObj]) => {
-            if (!statesObj || typeof statesObj !== 'object') return;
-            out[partName] = {};
-            Object.entries(statesObj).forEach(([stateName, hz]) => {
-                if (!hz || typeof hz !== 'object') return;
-                out[partName][stateName] = {
-                    slash: sanitizeNumber(hz.slash, 0, 0, 200),
-                    blunt: sanitizeNumber(hz.blunt, 0, 0, 200),
-                    shot: sanitizeNumber(hz.shot, 0, 0, 200),
-                    fire: sanitizeNumber(hz.fire, 0, 0, 200),
-                    water: sanitizeNumber(hz.water, 0, 0, 200),
-                    thunder: sanitizeNumber(hz.thunder, 0, 0, 200),
-                    ice: sanitizeNumber(hz.ice, 0, 0, 200),
-                    dragon: sanitizeNumber(hz.dragon, 0, 0, 200)
-                };
-            });
-        });
-        return out;
     }
 
     function parseMonsterCsvText(csvText) {
@@ -3197,28 +3073,24 @@
         populateMonsterPartSelect(selectedPart, selectedState, preserveManual);
     }
 
-    function syncHitzoneInputLock() {
-        const isManual = !getElement(MONSTER_DOM.monsterSelect)?.value;
-        [MONSTER_DOM.physInput, MONSTER_DOM.elemInput].forEach(id => {
+    function syncInputLock(ids, isManual) {
+        const cls = isManual
+            ? 'w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition'
+            : 'w-full bg-slate-100 border border-mh-border text-slate-500 rounded px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed';
+        ids.forEach(id => {
             const el = getElement(id);
             if (!el) return;
             el.disabled = !isManual;
-            el.className = isManual
-                ? 'w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition'
-                : 'w-full bg-slate-100 border border-mh-border text-slate-500 rounded px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed';
+            el.className = cls;
         });
     }
 
+    function syncHitzoneInputLock() {
+        syncInputLock([MONSTER_DOM.physInput, MONSTER_DOM.elemInput], !getElement(MONSTER_DOM.monsterSelect)?.value);
+    }
+
     function syncMotionInputLock() {
-        const isManual = (getElement('motionPresetSelect')?.value || 'manual') === 'manual';
-        ['phy_mv', 'elem_mv'].forEach(id => {
-            const el = getElement(id);
-            if (!el) return;
-            el.disabled = !isManual;
-            el.className = isManual
-                ? 'w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition'
-                : 'w-full bg-slate-100 border border-mh-border text-slate-500 rounded px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed';
-        });
+        syncInputLock(['phy_mv', 'elem_mv'], (getElement('motionPresetSelect')?.value || 'manual') === 'manual');
     }
 
     function populateMonsterPartSelect(selectedPart = '', selectedState = '', preserveManual = false) {
@@ -4321,7 +4193,7 @@
         const summary = [
             `[몬스터헌터 와일즈 대미지 계산기]`,
             `무기: ${WEAPON_TYPE_NAMES[snap.weaponType] || snap.weaponType} (${res?.weaponName || '수동'})`,
-            `기대 대미지: ${res ? res.expectedTotal.toFixed(1) : '0.0'} (물리 ${res ? res.phy_dam.toFixed(1) : '0.0'} / 속성 ${res ? res.elem_dam.toFixed(1) : '0.0'})`,
+            `대미지 기대값: ${res ? res.expectedTotal.toFixed(1) : '0.0'} (물리 ${res ? res.phy_dam.toFixed(1) : '0.0'} / 속성 ${res ? res.elem_dam.toFixed(1) : '0.0'})`,
             `최종 회심률: ${res ? res.cappedAff : 0}% | 총 공격력: ${res ? res.total_atk.toFixed(1) : '0.0'}`,
             `활성 스킬: ${activeSkills.length > 0 ? activeSkills.join(', ') : '없음'}`
         ].join('\n');
@@ -4528,7 +4400,7 @@
     function computeArtianStats() {
         const wType = getElement('artianWeaponType')?.value || 'GS';
         const elemType = getElement('artianElementType')?.value || 'fire';
-        const focusKey = document.querySelector('input[name="artianAwakening"]:checked')?.value || 'normal';
+        const focusKey = document.querySelector('input[name="artianFocus"]:checked')?.value || 'normal';
 
         const normalEntry = ARTIAN_DB.focus?.[wType]?.normal;
         const focusEntry = ARTIAN_DB.focus?.[wType]?.[focusKey] || normalEntry;
@@ -4569,8 +4441,8 @@
         if (rSharp) tagParts.push(`예${rSharp}`);
         if (rAmmo) tagParts.push(`장${rAmmo}`);
 
-        const awakeningLabel = focusKey === 'normal' ? '기본' : (focusKey === 'attack' ? '공격 격화' : (focusKey === 'element' ? '속성 격화' : '회심 격화'));
-        return { wType, elemType, awakening: focusKey, awakeningLabel, normalEntry, focusEntry, weapon_atk, weapon_elem, weapon_aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
+        const focusLabel = focusKey === 'normal' ? '기본' : (focusKey === 'attack' ? '공격 격화' : (focusKey === 'element' ? '속성 격화' : '회심 격화'));
+        return { wType, elemType, focus: focusKey, focusLabel, normalEntry, focusEntry, weapon_atk, weapon_elem, weapon_aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
     }
 
     function updateArtianPreview() {
@@ -4586,7 +4458,7 @@
             getElement('artianBaseBreakdown').textContent = `공 ${base.weapon_atk} / 속 ${base.weapon_elem} / 회 ${base.weapon_aff}%`;
         }
         if (getElement('artianCraftBreakdown')) getElement('artianCraftBreakdown').textContent = `공격 ${st.partAtk} / 회심 ${st.partAff}`;
-        if (getElement('artianAwakeningBreakdown')) getElement('artianAwakeningBreakdown').textContent = st.awakeningLabel;
+        if (getElement('artianFocusBreakdown')) getElement('artianFocusBreakdown').textContent = st.focusLabel;
         if (getElement('artianReinforceBreakdown')) getElement('artianReinforceBreakdown').textContent = st.tag;
     }
 
