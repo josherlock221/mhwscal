@@ -1270,7 +1270,7 @@ function updateSharpnessSelectStyle() {
         const nextKey = SHARPNESS_DATA[preferredKey] ? preferredKey : 'white';
         sel.value = nextKey;
         STATE.sharpness.key = nextKey;
-        
+        updateSharpnessSelectStyle();
     }
 
     let WEAPON_SKILL_MAP = {};
@@ -2605,7 +2605,7 @@ if (!keep) applyWeaponPreset(false);
         if (getElement('elemValueDisplay')) getElement('elemValueDisplay').textContent = elemValue.toFixed(1);
         if (getElement('elemModDetail')) getElement('elemModDetail').textContent = glShellMotion ? '(총 속성치/10) ×1.000' : `(총 속성치/10) ×${elemExpectedMod.toFixed(3)}`;
 
-        if (getElement('finalAffinityValue')) getElement('finalAffinityValue').textContent = `${cappedAff}%`;
+        if (getElement('finalAffinityValue')) getElement('finalAffinityValue').textContent = `${Number(cappedAff.toFixed(1))}%`;
         if (getElement('rawAffinityNote')) getElement('rawAffinityNote').textContent = rawTotalAff > 100 ? `(실제 ${rawTotalAff}%)` : '(상한 100%)';
         if (getElement('affinityBreakdownText')) getElement('affinityBreakdownText').textContent = `기본 ${weapon_aff}% + 스킬 ${skillAff >= 0 ? '+' : ''}${Math.round(skillAff)}%`;
         if (getElement('affinityProgressBar')) getElement('affinityProgressBar').style.width = `${Math.max(0, Math.min(100, cappedAff))}%`;
