@@ -1395,7 +1395,7 @@
         },
         sharpness: {
             key: 'white',
-            isSpecial: false
+        
         },
         weaponBuff: {
             value: '0',
@@ -1452,8 +1452,7 @@
         arrow: { initialized: false, source: 'empty', count: 0, error: '' },
         artian: { initialized: false, source: 'empty', count: 0, error: '' }
     };
-    let pendingMonsterRestore = null;
-    let pendingSkillStatesRestore = null;
+    
 
     function getActiveSkillLabels(wType, itemStates, opts = {}) {
         const { includeUptime = false, detail = false } = opts;
@@ -1900,7 +1899,7 @@
             return null;
         }
 
-        const isRuleSchema = ['cond', 'elemaddreq', 'sharpreq', 'excludeid', 'critonly', 'inputrule'].some(k => keys.includes(k));
+        const isRuleSchema = ['cond', 'elemaddreq', 'sharpreq', 'excludeid', 'inputrule'].some(k => keys.includes(k));
         const rows = [];
 
         for (const r of rawRows) {
@@ -1937,7 +1936,6 @@
                 sharpnessReq: parseCsvTokenList(r.sharpreq, resolveSharpnessKey),
                 ammoReq: parseCsvTokenList(r.ammoreq),
                 excludeIds: parseCsvTokenList(r.excludeid, (t) => String(t || '').trim()),
-                critOnly: Boolean(parseCsvBoolean(r.critonly)),
                 inputRule: parseInputRule(r.inputrule),
                 note: String(r.note || '').trim()
             });
@@ -2029,7 +2027,6 @@
                     elem_dam_mult: r.elem_dam_mult?.[0] ?? 1,
                     crit_mult: r.crit_mult?.[0] ?? 1,
                     elem_crit_mult: r.elem_crit_mult?.[0] ?? 1,
-                    critOnly: Boolean(r.critOnly),
                     elemAddReq: r.elemAddReq || null,
                     sharpnessReq: r.sharpnessReq || null,
                     ammoReq: r.ammoReq || null,
@@ -2128,7 +2125,6 @@
             skill.max = Math.max(0, skill.levels.length - 1);
             if (skill.defaultVal > skill.max) skill.defaultVal = 0;
 
-            if (normalizedRules.some(r => r.critOnly)) skill.critOnly = true;
             const noteSample = normalizedRules.find(r => r.note)?.note;
             if (noteSample) skill.note = noteSample;
             if (ALWAYS_ON_SKILL_IDS.has(skill.id)) {
@@ -2161,7 +2157,6 @@
     }
 
     function evaluateSkillRuleRestrictions(skill, rule, opts = {}) {
-        const warnings = [];
         const elemType = opts.elemType || 'fire';
         const sharpKey = opts.sharpKey || 'white';
         const wType = opts.wType || 'GS';
@@ -2172,7 +2167,7 @@
         let blockElemFlat = false;
         let noteMsg = '';
 
-        if (!isActive) return { blockAll, blockElemFlat, noteMsg, warnings };
+    
 
         const excludeIds = rule?.excludeIds || skill?.excludeIds || null;
         if (!blockAll && Array.isArray(excludeIds) && excludeIds.length > 0) {
@@ -2181,18 +2176,16 @@
                 if (exSkill && (parseFloat(appState.itemStates?.[exSkill.id]?.val) || 0) > 0) {
                     blockAll = true;
                     noteMsg = `${exSkill.name} 발동 중`;
-                    warnings.push(`${exSkill.name}와(과) 동시 발동 불가`);
                     break;
                 }
             }
         }
 
-        const sharpReq = rule?.sharpnessReq || (Array.isArray(skill?.sharpnessReqByLv) ? skill.sharpnessReqByLv[opts.lvIdx || 0] : null);
+        const sharpReq = rule?.sharpnessReq || null;
         if (!blockAll && Array.isArray(sharpReq) && sharpReq.length > 0 && SHARPNESS_WEAPONS.includes(wType)) {
             if (!sharpReq.includes(sharpKey)) {
                 blockAll = true;
                 noteMsg = '예리도 미충족';
-                warnings.push(`적용 예리도: ${sharpReq.map(k => SHARPNESS_DATA[k]?.name || k).join('/')}`);
             }
         }
 
@@ -2201,7 +2194,6 @@
             if (!ammoReq.includes(String(ammoType).toLowerCase())) {
                 blockAll = true;
                 noteMsg = '탄종 미충족';
-                warnings.push(`적용 탄종: ${ammoReq.join('/')}`);
             }
         }
 
@@ -2210,11 +2202,10 @@
             if (!elemAddReq.includes(String(elemType).toLowerCase())) {
                 blockElemFlat = true;
                 noteMsg = `${elemAddReq.map(e => ELEMENT_STYLE_DATA[e]?.name || e).join('/')} 속성 전용`;
-                warnings.push(`속성치 덧셈은 ${noteMsg}`);
             }
         }
 
-        return { blockAll, blockElemFlat, noteMsg, warnings };
+        return { blockAll, blockElemFlat, noteMsg };
     }
 
     async function loadSkillsData(forceReload = false) {
@@ -2241,18 +2232,6 @@
         DB.skills = merged.skills;
         appState.gameDB.skills = merged.skills;
         ensureItemStatesForAllSkills();
-        if (pendingSkillStatesRestore && typeof pendingSkillStatesRestore === 'object') {
-            Object.entries(pendingSkillStatesRestore).forEach(([k, v]) => {
-                if (v && typeof v === 'object') {
-                    STATE.skills[k] = {
-                        val: sanitizeNumber(v.val, 0, 0, 1000),
-                        subVal: sanitizeNumber(v.subVal, 0, 0, 20),
-                        uptime: sanitizeNumber(v.uptime, 100, 0, 100)
-                    };
-                }
-            });
-            pendingSkillStatesRestore = null;
-        }
         externalDataMeta.skills.source = 'csv';
         externalDataMeta.skills.count = merged.patchedCount;
         externalDataMeta.skills.error = '';
@@ -2301,7 +2280,7 @@
         const nextKey = SHARPNESS_DATA[preferredKey] ? preferredKey : 'white';
         sel.value = nextKey;
         STATE.sharpness.key = nextKey;
-        STATE.sharpness.isSpecial = Boolean(DB.sharpness?.special?.[nextKey]);
+        
     }
 
     let WEAPON_SKILL_MAP = {};
@@ -2715,12 +2694,10 @@
 
     async function loadMonsterData(forceReload = false) {
         if (!forceReload && monsterDataMeta.initialized) return false;
-        const prevMonster = pendingMonsterRestore?.monsterName ?? STATE.context.monsterName;
-        const prevPart = pendingMonsterRestore?.partName ?? STATE.context.partName;
-        const prevState = pendingMonsterRestore?.monsterState ?? STATE.context.monsterState;
-        const prevManual = pendingMonsterRestore?.hitzoneManualOverride ?? STATE.context.hitzoneManualOverride;
-        pendingMonsterRestore = null;
-
+        const prevMonster = STATE.context.monsterName;
+        const prevPart = STATE.context.partName;
+        const prevState = STATE.context.monsterState;
+        const prevManual = STATE.context.hitzoneManualOverride;
         try {
             const csvRes = await fetchCsvText(MONSTER_CSV_URL);
             if (csvRes.ok) {
@@ -3114,8 +3091,9 @@
             const prev = wPresetEl.value;
             wPresetEl.innerHTML = `<option value="manual">직접 입력</option>` +
                 list.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
-            wPresetEl.value = list.some(w => w.id === prev) ? prev : (list[0]?.id || 'manual');
-            applyWeaponPreset(false);
+            const keep = prev === 'manual' || list.some(w => w.id === prev);
+wPresetEl.value = keep ? prev : (list[0]?.id || 'manual');
+if (!keep) applyWeaponPreset(false);
         }
 
         if (isGL) {
@@ -3291,7 +3269,7 @@
 
         const sharpKey = STATE.sharpness.key;
         STATE.sharpness.key = SHARPNESS_DATA[sharpKey] ? sharpKey : 'white';
-        STATE.sharpness.isSpecial = Boolean(DB.sharpness.special?.[STATE.sharpness.key]);
+        
     }
 
     function resolveSkillEffect(item, st, wType, ctx = {}) {
@@ -3424,7 +3402,6 @@
 
         if (getElement('basicRawVal1')) getElement('basicRawVal1').textContent = `공격력 ${weapon_atk}`;
         if (getElement('basicElemVal1')) getElement('basicElemVal1').textContent = `속성치 ${weapon_elem}`;
-        if (getElement('baseAffinityValDisplay')) getElement('baseAffinityValDisplay').textContent = `회심률 ${weapon_aff >= 0 ? '+' : ''}${weapon_aff}%`;
 
         let atk_add = 0, atk_mult = 1, elem_add = 0, elem_mult = 1;
 
@@ -3657,49 +3634,44 @@
 
     function applyStateSnapshot(snap) {
         if (!snap || typeof snap !== 'object') return;
-        const wType = normalizeWeaponCode(snap.weaponType || 'GS') || 'GS';
-        if (getElement('weaponType')) getElement('weaponType').value = wType;
-
+        const wType = WEAPON_TYPE_NAMES[snap.weaponType] ? snap.weaponType : 'GS';
+        const wTypeEl = getElement('weaponType');
+        if (wTypeEl) wTypeEl.value = wType;
+        STATE.weapon.type = wType;
+        initDefaultItemStates();
         if (snap.skills && typeof snap.skills === 'object') {
-            if (externalDataMeta.skills.initialized) {
-                Object.entries(snap.skills).forEach(([k, v]) => {
-                    if (v && typeof v === 'object') {
-                        STATE.skills[k] = {
-                            val: sanitizeNumber(v.val, 0, 0, 1000),
-                            subVal: sanitizeNumber(v.subVal, 0, 0, 20),
-                            uptime: sanitizeNumber(v.uptime, 100, 0, 100)
-                        };
-                    }
-                });
-            } else {
-                pendingSkillStatesRestore = cloneData(snap.skills);
-            }
+            Object.entries(snap.skills).forEach(([k, v]) => {
+                if (v && typeof v === 'object') {
+                    STATE.skills[k] = {
+                        val: sanitizeNumber(v.val, 0, 0, 1000),
+                        subVal: sanitizeNumber(v.subVal, 0, 0, 20),
+                        uptime: sanitizeNumber(v.uptime, 100, 0, 100)
+                    };
+                }
+            });
         }
 
         const titleEl = getElement('basicSectorTitle');
-        if (titleEl) titleEl.textContent = WEAPON_TYPE_NAMES[wType] || wType;
-        refreshWeaponSpecificUI();
+if (titleEl) titleEl.textContent = WEAPON_TYPE_NAMES[wType] || wType;
 
-        STATE_FIELDS.forEach(f => {
-            if (f.snap === 'weaponType' || !f.dom || snap[f.snap] === undefined) return;
-            if (f.snap === 'sharpness' && !SHARPNESS_DATA[snap.sharpness]) return;
-            const el = getElement(f.dom);
-            if (!el) return;
-            if (f.snap === 'enrageMultiplier') el.value = Number(snap[f.snap]).toFixed(2);
-            else el.value = snap[f.snap];
-            if (f.snap === 'elementType') onElementTypeChange(false);
-        });
+const setFields = () => STATE_FIELDS.forEach(f => {
+    const el = getElement(f.dom);
+    let v = snap[f.snap];
+    if (f.snap === 'weaponType' || !el || v === undefined) return;
+    if (f.snap === 'sharpness' && !SHARPNESS_DATA[v]) return;
+    if (f.snap === 'weaponPreset' && ![...el.options].some(o => o.value === v)) v = 'manual';
+    el.value = f.snap === 'enrageMultiplier' ? Number(v).toFixed(2) : v;
+    if (f.snap === 'elementType') onElementTypeChange(false);
+});
 
-        if (monsterDataMeta.initialized) {
-            populateMonsterSelect(snap.monsterName || '', snap.partName || '', snap.monsterState || '', Boolean(snap.hitzoneManualOverride));
-        } else {
-            pendingMonsterRestore = {
-                monsterName: snap.monsterName || '',
-                partName: snap.partName || '',
-                monsterState: snap.monsterState || '',
-                hitzoneManualOverride: Boolean(snap.hitzoneManualOverride)
-            };
-        }
+refreshWeaponSpecificUI();
+// 상위 선택 → 하위 목록 갱신 → 하위 값 복원 (최대 2단계)
+for (let i = 0; i < 3; i++) {
+    setFields();
+    refreshWeaponSpecificUI();
+}
+
+        populateMonsterSelect(snap.monsterName || '', snap.partName || '', snap.monsterState || '', Boolean(snap.hitzoneManualOverride));
 
         renderAllSectors();
         calculateDamage();
@@ -4166,37 +4138,20 @@
         }, 2200);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        appState.gameDB = cloneData(DB);
-        loadCustomWeapons();
-        initDefaultItemStates();
-        populateWeaponTypeSelects();
-        populateSharpnessSelect('white');
-        syncThemeToggleUI();
-        initArtianSelectors();
-        loadSettingPresets();
-
-        const loadedFromHash = tryLoadFromShareHash();
-        if (!loadedFromHash) {
-            const loadedFromAuto = loadAutoSavedState();
-            if (!loadedFromAuto) {
-                onWeaponChange(false);
-            }
-        }
-
-        populateMonsterSelect(
-            pendingMonsterRestore?.monsterName || STATE.context.monsterName,
-            pendingMonsterRestore?.partName || STATE.context.partName,
-            pendingMonsterRestore?.monsterState || STATE.context.monsterState,
-            Boolean(pendingMonsterRestore?.hitzoneManualOverride)
-        );
-        renderAllSectors();
-        calculateDamage();
-
-        reloadAllExternalData(false);
-
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-    });
+    document.addEventListener('DOMContentLoaded', async () => {
+    appState.gameDB = cloneData(DB);
+    loadCustomWeapons();
+    initDefaultItemStates();
+    populateWeaponTypeSelects();
+    populateSharpnessSelect('white');
+    syncThemeToggleUI();
+    initArtianSelectors();
+    loadSettingPresets();
+    onWeaponChange(false);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    await reloadAllExternalData(false).catch(console.error);
+    if (!tryLoadFromShareHash() && !loadAutoSavedState()) calculateDamage();
+});
 
     Object.assign(window, {
         toggleTheme, switchMainTab,
