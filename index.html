@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>몬스터 헌터 와일즈 대미지 계산기</title>
-    <link rel="icon" type="image/png" href="./icon.png">
+    <title>몬스터헌터 와일즈 대미지 계산기</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons (버전 고정) 및 LZ-String 로드 -->
@@ -167,7 +166,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
-                            몬스터 헌터 <span class="text-mh-gold">와일즈</span> 대미지 계산기
+                            몬스터헌터 <span class="text-mh-gold">와일즈</span> 대미지 계산기
                         </h1>
                     </div>
                 </div>
@@ -3194,247 +3193,218 @@
         const validMonster = MONSTER_PRESETS.some(m => m.name === selectedMonster) ? selectedMonster : '';
         mSelect.value = validMonster;
         STATE.context.monsterName = validMonster;
+        syncHitzoneInputLock();
         populateMonsterPartSelect(selectedPart, selectedState, preserveManual);
+    }
+
+    function syncHitzoneInputLock() {
+        const isManual = !getElement(MONSTER_DOM.monsterSelect)?.value;
+        [MONSTER_DOM.physInput, MONSTER_DOM.elemInput].forEach(id => {
+            const el = getElement(id);
+            if (!el) return;
+            el.disabled = !isManual;
+            el.className = isManual
+                ? 'w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition'
+                : 'w-full bg-slate-100 border border-mh-border text-slate-500 rounded px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed';
+        });
+    }
+
+    function syncMotionInputLock() {
+        const isManual = (getElement('motionPresetSelect')?.value || 'manual') === 'manual';
+        ['phy_mv', 'elem_mv'].forEach(id => {
+            const el = getElement(id);
+            if (!el) return;
+            el.disabled = !isManual;
+            el.className = isManual
+                ? 'w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition'
+                : 'w-full bg-slate-100 border border-mh-border text-slate-500 rounded px-1 py-1 text-center font-bold outline-none transition cursor-not-allowed';
+        });
     }
 
     function populateMonsterPartSelect(selectedPart = '', selectedState = '', preserveManual = false) {
         const pSelect = getElement(MONSTER_DOM.partSelect);
-        const sSelect = getElement(MONSTER_DOM.stateSelect);
-        if (!pSelect || !sSelect) return;
+        if (!pSelect) return;
         const monster = getSelectedMonsterEntry();
-        if (!monster) {
+        if (!monster || !monster.parts) {
             pSelect.innerHTML = `<option value="">부위 선택</option>`;
-            sSelect.innerHTML = `<option value="">상태 선택</option>`;
-            pSelect.disabled = true;
-            sSelect.disabled = true;
+            pSelect.value = '';
             STATE.context.partName = '';
+            const sSelect = getElement(MONSTER_DOM.stateSelect);
+            if (sSelect) {
+                sSelect.innerHTML = `<option value="">상태 선택</option>`;
+                sSelect.value = '';
+            }
             STATE.context.monsterState = '';
-            STATE.context.hitzoneManualOverride = false;
             updateMonsterStatusBadge();
             return;
         }
-        pSelect.disabled = false;
-        const partNames = Object.keys(monster.parts || {});
-        pSelect.innerHTML = partNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-        const validPart = partNames.includes(selectedPart) ? selectedPart : (partNames[0] || '');
+        const parts = Object.keys(monster.parts);
+        pSelect.innerHTML = parts.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        const validPart = parts.includes(selectedPart) ? selectedPart : (parts[0] || '');
         pSelect.value = validPart;
         STATE.context.partName = validPart;
-        populateMonsterStateSelect(selectedState, preserveManual);
+        onMonsterPartSelectChange(false, selectedState, preserveManual);
     }
 
-    function populateMonsterStateSelect(selectedState = '', preserveManual = false) {
+    function onMonsterPartSelectChange(recalc = true, selectedState = '', preserveManual = false) {
+        const pSelect = getElement(MONSTER_DOM.partSelect);
         const sSelect = getElement(MONSTER_DOM.stateSelect);
-        if (!sSelect) return;
         const monster = getSelectedMonsterEntry();
-        const partName = getElement(MONSTER_DOM.partSelect)?.value || '';
-        const statesObj = monster?.parts?.[partName];
-        if (!statesObj) {
-            sSelect.innerHTML = `<option value="">상태 선택</option>`;
-            sSelect.disabled = true;
-            STATE.context.monsterState = '';
-            return;
-        }
-        sSelect.disabled = false;
-        const stateNames = Object.keys(statesObj);
-        sSelect.innerHTML = stateNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-        const validState = stateNames.includes(selectedState) ? selectedState : (stateNames[0] || '');
+        if (!pSelect || !sSelect || !monster) return;
+        STATE.context.partName = pSelect.value || '';
+        const statesObj = monster.parts?.[STATE.context.partName] || {};
+        const states = Object.keys(statesObj);
+        sSelect.innerHTML = states.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        const validState = states.includes(selectedState) ? selectedState : (states[0] || '');
         sSelect.value = validState;
         STATE.context.monsterState = validState;
-
-        if (preserveManual) {
-            STATE.context.hitzoneManualOverride = true;
-            updateMonsterStatusBadge();
-        } else {
+        if (!preserveManual) {
             applyMonsterPartHitzone(false);
         }
-    }
-
-    function onMonsterSelectChange(recalc = true) {
-        const mSelect = getElement(MONSTER_DOM.monsterSelect);
-        STATE.context.monsterName = mSelect ? mSelect.value : '';
-        STATE.context.hitzoneManualOverride = false;
-        const enrageEl = getElement('enrageMultiplier');
-        const monster = getSelectedMonsterEntry();
-        if (enrageEl) {
-            const nextEnrage = monster ? sanitizeNumber(monster.enrageMult, 1.00, 0.80, 1.20) : 1.00;
-            enrageEl.value = nextEnrage.toFixed(2);
-            STATE.context.enrageMultiplier = nextEnrage;
-        }
-        populateMonsterPartSelect('', '', false);
-        if (recalc) calculateDamage();
-    }
-
-    function onMonsterPartSelectChange(recalc = true) {
-        const pSelect = getElement(MONSTER_DOM.partSelect);
-        STATE.context.partName = pSelect ? pSelect.value : '';
-        STATE.context.hitzoneManualOverride = false;
-        populateMonsterStateSelect('', false);
-        if (recalc) calculateDamage();
-    }
-
-    function onManualHitzoneInput() {
-        if (STATE.context.monsterName) {
-            STATE.context.hitzoneManualOverride = true;
-        }
         updateMonsterStatusBadge();
-        calculateDamage();
+        if (recalc) calculateDamage();
     }
 
     function applyMonsterPartHitzone(recalc = true) {
         const monster = getSelectedMonsterEntry();
         const partName = getElement(MONSTER_DOM.partSelect)?.value || '';
         const stateName = getElement(MONSTER_DOM.stateSelect)?.value || '';
-        const hz = monster?.parts?.[partName]?.[stateName];
-        if (!hz) {
-            updateMonsterStatusBadge();
-            if (recalc) calculateDamage();
-            return;
-        }
-
-        STATE.context.monsterName = monster.name;
         STATE.context.partName = partName;
         STATE.context.monsterState = stateName;
-        STATE.context.hitzoneManualOverride = false;
+        if (!monster || !partName || !stateName) {
+            updateMonsterStatusBadge();
+            return;
+        }
+        const hz = monster.parts?.[partName]?.[stateName];
+        if (!hz) return;
 
         const wType = getElement('weaponType')?.value || 'GS';
-        const physType = getWeaponPhysicalDamageType(wType);
-        const isBG = wType === 'LBG' || wType === 'HBG';
-        const isGL = wType === 'GL';
-        const bgAmmoData = isBG ? getSelectedBowgunAmmoData() : null;
-        let glShellMotion = null;
-        if (isGL) {
-            const mId = getElement('motionPresetSelect')?.value;
+        let dmgType = getWeaponPhysicalDamageType(wType);
+        let elemKey = getElement('elementType')?.value || 'fire';
+
+        if (wType === 'LBG' || wType === 'HBG') {
+            const bgData = getSelectedBowgunAmmoData();
+            if (bgData.dmgType) dmgType = bgData.dmgType;
+            if (bgData.forceElemType) elemKey = bgData.forceElemType;
+        } else if (wType === 'GL' && (getElement('motionPresetSelect')?.value || 'manual') !== 'manual') {
             const glMotions = getGunlanceShellMotions(getElement('glShellType')?.value, getElement('glShellPower')?.value);
-            glShellMotion = glMotions.find(x => x.id === mId) || null;
+            const m = glMotions.find(x => x.id === getElement('motionPresetSelect')?.value);
+            if (m?.elemType) elemKey = m.elemType;
         }
-        const activeElem = isBG
-            ? (bgAmmoData?.forceElemType || '')
-            : (glShellMotion?.elemType || (getElement('elementType')?.value || 'fire'));
-        const elem_hz = (activeElem && hz[activeElem] !== undefined) ? hz[activeElem] : 0;
 
-        const physEl = getElement(MONSTER_DOM.physInput);
-        const elemEl = getElement(MONSTER_DOM.elemInput);
-        if (physEl) physEl.value = hz[physType] ?? 0;
-        if (elemEl) elemEl.value = elem_hz;
-
+        const phyInput = getElement(MONSTER_DOM.physInput);
+        const elemInput = getElement(MONSTER_DOM.elemInput);
+        if (phyInput) phyInput.value = sanitizeNumber(hz[dmgType], 0, 0, 200);
+        if (elemInput) elemInput.value = sanitizeNumber(hz[elemKey], 0, 0, 200);
+        STATE.context.hitzoneManualOverride = false;
         updateMonsterStatusBadge();
         if (recalc) calculateDamage();
     }
 
     function syncMonsterHitzoneIfSelected() {
-        if (STATE.context.monsterName && !STATE.context.hitzoneManualOverride) {
+        if (getSelectedMonsterEntry() && !STATE.context.hitzoneManualOverride) {
             applyMonsterPartHitzone(false);
         }
     }
 
-    function normalizeEnrageMultiplier() {
-        const el = getElement('enrageMultiplier');
-        if (!el) return 1.00;
-        const raw = sanitizeNumber(el.value, 1.00, 0.80, 1.20);
-        const snapped = Math.round(raw * 20) / 20;
-        el.value = snapped.toFixed(2);
-        return snapped;
+    function onManualHitzoneInput() {
+        if (getSelectedMonsterEntry()) {
+            STATE.context.hitzoneManualOverride = true;
+            updateMonsterStatusBadge();
+        }
+        calculateDamage();
     }
 
-    function getInputActiveClass(isActive, tone = 'amber') {
+    function normalizeEnrageMultiplier() {
+        const el = getElement('enrageMultiplier');
+        if (!el) return;
+        const val = sanitizeNumber(el.value, 1.00, 0.80, 1.20);
+        el.value = val.toFixed(2);
+        STATE.context.enrageMultiplier = val;
+        calculateDamage();
+    }
+
+    function getInputActiveClass(isActive, theme = 'sky') {
         if (!isActive) return 'bg-white border-mh-border text-slate-700';
-        const tones = {
-            amber: 'bg-amber-50 border-amber-400 text-amber-900',
-            sky: 'bg-sky-50 border-sky-300 text-sky-800',
-            red: 'bg-red-50 border-red-300 text-red-700'
-        };
-        return tones[tone] || tones.amber;
+        if (theme === 'amber') return 'bg-amber-50 border-amber-300 text-amber-900';
+        return 'bg-sky-50 border-sky-300 text-sky-800';
     }
 
     function renderAllSectors() {
-        const wType = getElement('weaponType') ? getElement('weaponType').value : 'GS';
-        ['weapon', 'armor', 'crit', 'misc', 'group', 'series'].forEach(sectorKey => {
+        const wType = getElement('weaponType')?.value || 'GS';
+        const sectors = ['weapon', 'armor', 'crit', 'misc', 'group', 'series'];
+        sectors.forEach(sectorKey => {
             const container = getElement(`sectorList_${sectorKey}`);
             if (!container) return;
+            const items = (appState.gameDB?.skills || DB.skills || []).filter(item => {
+                if (item.sector !== sectorKey) return false;
+                if (item.type !== 'ref' && !isSkillAvailableForWeapon(item, wType)) return false;
+                if (appState.hideAllNonMeta && (NON_META_SKILL_IDS.has(item.id) || NON_META_SKILL_IDS.has(item.name))) {
+                    const st = appState.itemStates[item.id];
+                    if (!st || (parseFloat(st.val) || 0) <= 0) return false;
+                }
+                return true;
+            });
 
-            const items = appState.gameDB.skills.filter(item => item.sector === sectorKey && isSkillAvailableForWeapon(item, wType));
-            let visibleCount = 0;
-
-            const rowsHtml = items.map(item => {
-                const isNonMeta = NON_META_SKILL_IDS.has(item.id) || NON_META_SKILL_IDS.has(item.name);
-                const isActiveNow = item.type !== 'ref' && (parseFloat(appState.itemStates[item.id]?.val) || 0) > 0;
-                const isHidden = appState.hideAllNonMeta && isNonMeta && !isActiveNow;
-                if (!isHidden) visibleCount++;
-                const rowDisplayClass = isHidden ? 'hidden' : '';
-
+            container.innerHTML = items.map(item => {
                 if (item.type === 'ref') {
                     return `
-                    <div class="sector-grid-row px-2 py-1 hover:bg-mh-cardHover/50 transition bg-slate-50/70 ${rowDisplayClass}">
-                        <div class="font-semibold text-slate-800 truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
-                        <div class="text-center text-[10px] text-mh-muted">연동</div>
-                        <div id="valDisplay_${escapeHtml(item.id)}" class="flex flex-col items-center justify-center leading-tight text-center font-mono text-[11px] text-mh-muted">
-                            <span class="whitespace-nowrap">${escapeHtml(item.refText)}</span>
+                        <div class="sector-grid-row px-2.5 py-1.5">
+                            <div class="font-semibold text-slate-700 truncate">${escapeHtml(item.name)}</div>
+                            <div class="text-center text-[10px] text-mh-muted">-</div>
+                            <div id="valDisplay_${escapeHtml(item.id)}" class="flex flex-col items-center justify-center leading-tight text-[11px]"><span class="text-mh-muted">${escapeHtml(item.refText || '')}</span></div>
+                            <div class="text-right text-mh-muted text-[10px]">상시</div>
                         </div>
-                        <div id="uptimeDisplay_${escapeHtml(item.id)}" class="text-right font-mono text-[11px] text-mh-muted">상시</div>
-                    </div>`;
+                    `;
                 }
 
-                const st = appState.itemStates[item.id] || { val: item.defaultVal, subVal: item.defaultSubVal ?? 0, uptime: item.defaultUptime ?? 100 };
-                const isLevelActive = (parseFloat(st.val) || 0) > 0;
-                const safeId = escapeHtml(item.id);
-                const idArg = inlineStringArg(item.id);
-                let controlHtml = '';
+                const st = appState.itemStates[item.id] || { val: 0, subVal: 0, uptime: 100 };
+                const isActive = (parseFloat(st.val) || 0) > 0;
+                const activeCls = getInputActiveClass(isActive, 'sky');
+                let ctrlHtml = '';
 
                 if (item.type === 'number') {
-                    const minVal = item.min ?? 0;
-                    const maxVal = item.max ?? 100;
-                    const stepVal = item.step ?? 1;
-                    controlHtml = `<input type="number" id="ctrl_${safeId}" value="${st.val}" min="${minVal}" max="${maxVal}" step="${stepVal}" oninput="onItemInput(${idArg})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border text-[10px] transition ${getInputActiveClass(isLevelActive, 'sky')}">`;
+                    ctrlHtml = `<input type="number" id="ctrl_${escapeHtml(item.id)}" value="${escapeHtml(st.val)}" min="${item.min ?? 0}" max="${item.max ?? 100}" step="${item.step ?? 1}" oninput="onItemInput(${inlineStringArg(item.id)})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border text-[10px] transition ${activeCls}">`;
                 } else if (item.type === 'dual') {
-                    const subOptionsHtml = (item.subOptions || []).map((opt, sIdx) =>
-                        `<option value="${sIdx}" ${Number(st.subVal) === sIdx ? 'selected' : ''}>${escapeHtml(opt)}</option>`
-                    ).join('');
-                    const lvOptionsHtml = item.levels.map((lv, idx) =>
-                        `<option value="${idx}" ${Number(st.val) === idx ? 'selected' : ''}>${escapeHtml(lv.label)}</option>`
-                    ).join('');
-                    controlHtml = `<div class="flex flex-col gap-0.5">
-                        <select id="ctrl_${safeId}" onchange="onItemInput(${idArg})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${getInputActiveClass(isLevelActive, 'sky')}">
-                            ${lvOptionsHtml}
-                        </select>
-                        <select id="subCtrl_${safeId}" onchange="onItemInput(${idArg})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${getInputActiveClass(isLevelActive, 'sky')}">
-                            ${subOptionsHtml}
-                        </select>
+                    const opts = (item.levels || []).map((lv, idx) => `<option value="${idx}" ${Math.round(st.val) === idx ? 'selected' : ''}>${escapeHtml(lv.label)}</option>`).join('');
+                    const subOpts = (item.subOptions || []).map((lbl, idx) => `<option value="${idx}" ${Math.round(st.subVal || 0) === idx ? 'selected' : ''}>${escapeHtml(lbl)}</option>`).join('');
+                    ctrlHtml = `<div class="flex flex-col gap-0.5">
+                        <select id="ctrl_${escapeHtml(item.id)}" onchange="onItemInput(${inlineStringArg(item.id)})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${activeCls}">${opts}</select>
+                        <select id="subCtrl_${escapeHtml(item.id)}" onchange="onItemInput(${inlineStringArg(item.id)})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${activeCls}">${subOpts}</select>
                     </div>`;
                 } else {
-                    const optionsHtml = item.levels.map((lv, idx) =>
-                        `<option value="${idx}" ${Number(st.val) === idx ? 'selected' : ''}>${escapeHtml(lv.label)}</option>`
-                    ).join('');
-                    controlHtml = `<select id="ctrl_${safeId}" onchange="onItemInput(${idArg})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${getInputActiveClass(isLevelActive, 'sky')}">
-                        ${optionsHtml}
-                    </select>`;
+                    const opts = (item.levels || []).map((lv, idx) => `<option value="${idx}" ${Math.round(st.val) === idx ? 'selected' : ''}>${escapeHtml(lv.label)}</option>`).join('');
+                    ctrlHtml = `<select id="ctrl_${escapeHtml(item.id)}" onchange="onItemInput(${inlineStringArg(item.id)})" class="w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${activeCls}">${opts}</select>`;
                 }
 
                 const uptimeHtml = item.defaultUptime === null
-                    ? `<span class="text-mh-muted text-[10px]">상시</span>`
+                    ? `<div class="text-right text-mh-muted text-[10px]">상시</div>`
                     : `<div class="flex items-center justify-end gap-0.5">
-                        <input type="number" id="uptime_${safeId}" value="${st.uptime}" min="0" max="100" oninput="onItemInput(${idArg})" class="uptime-input w-11 bg-white border border-mh-border text-slate-700 rounded px-0.5 py-0.5 text-center font-bold outline-none text-[10px]">
+                        <input type="number" id="uptime_${escapeHtml(item.id)}" value="${escapeHtml(st.uptime ?? 100)}" min="0" max="100" oninput="onItemInput(${inlineStringArg(item.id)})" class="uptime-input w-12 bg-white border border-mh-border text-slate-700 rounded px-1 py-0.5 text-center font-bold outline-none text-[10px]">
                         <span class="text-[9px] text-mh-muted">%</span>
                        </div>`;
 
-                const rowPad = sectorKey === 'crit' ? 'px-2 py-1' : 'px-2.5 py-1.5';
-                const nameTitle = item.note ? `${item.name} (${item.note})` : item.name;
                 return `
-                <div class="sector-grid-row ${rowPad} hover:bg-mh-cardHover/50 transition ${rowDisplayClass}">
-                    <div class="font-semibold text-slate-900 truncate" title="${escapeHtml(nameTitle)}">${escapeHtml(item.name)}</div>
-                    <div class="px-0.5">${controlHtml}</div>
-                    <div id="valDisplay_${safeId}" class="flex flex-col items-center justify-center leading-tight text-center font-mono text-[11px] text-mh-muted">
-                        <span class="whitespace-nowrap">-</span>
+                    <div class="sector-grid-row px-2.5 py-1.5">
+                        <div class="font-semibold text-slate-900 truncate" title="${escapeHtml(item.note || item.name)}">${escapeHtml(item.name)}</div>
+                        <div class="px-0.5">${ctrlHtml}</div>
+                        <div id="valDisplay_${escapeHtml(item.id)}" class="flex flex-col items-center justify-center leading-tight text-[11px]"><span class="text-mh-muted">-</span></div>
+                        ${uptimeHtml}
                     </div>
-                    <div class="text-right">${uptimeHtml}</div>
-                </div>`;
+                `;
             }).join('');
-
-            if (visibleCount === 0 && appState.hideAllNonMeta && items.length > 0) {
-                container.innerHTML = rowsHtml + `<div class="px-3 py-3 text-center text-[11px] text-mh-muted">숨겨진 비주류 설정만 있습니다.</div>`;
-            } else {
-                container.innerHTML = rowsHtml;
-            }
         });
+    }
+
+    function onWeaponChange(recalc = true) {
+        const wType = getElement('weaponType')?.value || 'GS';
+        STATE.weapon.type = wType;
+        const titleEl = getElement('basicSectorTitle');
+        if (titleEl) titleEl.textContent = WEAPON_TYPE_NAMES[wType] || wType;
+        refreshWeaponSpecificUI();
+        renderAllSectors();
+        syncMonsterHitzoneIfSelected();
+        if (recalc) calculateDamage();
     }
 
     function updateGlobalNonMetaToggleButtonLabel() {
@@ -3487,19 +3457,22 @@
             const isActive = val > 0;
             subCtrlEl.className = `w-full rounded px-1 py-0.5 text-center font-bold outline-none border cursor-pointer text-[10px] transition ${getInputActiveClass(isActive, 'sky')}`;
         }
-
         calculateDamage();
     }
 
-    function onWeaponChange(recalc = true) {
-        const wType = getElement('weaponType').value;
-        const titleEl = getElement('basicSectorTitle');
-        if (titleEl) titleEl.textContent = WEAPON_TYPE_NAMES[wType] || wType;
-
-        renderAllSectors();
-        refreshWeaponSpecificUI();
-        syncMonsterHitzoneIfSelected();
-
+    function onMonsterSelectChange(recalc = true) {
+        const mSelect = getElement(MONSTER_DOM.monsterSelect);
+        STATE.context.monsterName = mSelect ? mSelect.value : '';
+        STATE.context.hitzoneManualOverride = false;
+        syncHitzoneInputLock();
+        const enrageEl = getElement('enrageMultiplier');
+        const monster = getSelectedMonsterEntry();
+        if (enrageEl) {
+            const nextEnrage = monster ? sanitizeNumber(monster.enrageMult, 1.00, 0.80, 1.20) : 1.00;
+            enrageEl.value = nextEnrage.toFixed(2);
+            STATE.context.enrageMultiplier = nextEnrage;
+        }
+        populateMonsterPartSelect('', '', false);
         if (recalc) calculateDamage();
     }
 
@@ -3620,6 +3593,7 @@
             if (getElement('phy_mv')) getElement('phy_mv').value = m.phy_mv;
             if (getElement('elem_mv')) getElement('elem_mv').value = m.elem_mv ?? 1.0;
         }
+        syncMotionInputLock();
         if (wType === 'GL') {
             syncMonsterHitzoneIfSelected();
         }
