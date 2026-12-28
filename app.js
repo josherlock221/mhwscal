@@ -6,7 +6,22 @@
     const CUSTOM_WEAPONS_KEY = 'MHWs_CustomWeapons_v1';
     const AUTO_SAVE_KEY = 'MHWs_AutoSaveState_v1';
     const PRESETS_KEY = 'MHWs_SettingPresets_v1';
+    const SHARPNESS_COLORS = {
+    red:    'bg-red-50 border-red-300 text-red-700',
+    orange: 'bg-orange-50 border-orange-300 text-orange-700',
+    yellow: 'bg-yellow-50 border-yellow-300 text-yellow-700',
+    green:  'bg-emerald-50 border-emerald-300 text-emerald-700',
+    blue:   'bg-blue-50 border-blue-300 text-blue-700',
+    white:  'bg-slate-100 border-slate-300 text-slate-900',
+    purple: 'bg-purple-50 border-purple-300 text-purple-700'
+};
 
+function updateSharpnessSelectStyle() {
+    const el = getElement('sharpness');
+    if (!el) return;
+    const colorClass = SHARPNESS_COLORS[el.value] || SHARPNESS_COLORS.white;
+    el.className = `w-full rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition border ${colorClass}`;
+}
     function syncThemeToggleUI() {
         const isDark = document.documentElement.classList.contains('dark');
         const iconEl = getElement('themeToggleIcon');
@@ -2142,7 +2157,7 @@ if (!keep) applyWeaponPreset(false);
         if (recalc) calculateDamage();
     }
 
-    function onSharpnessChange() {
+    function onSharpnessChange(updateSharpnessSelectStyle();) {
         calculateDamage();
     }
 
@@ -3118,7 +3133,7 @@ for (let i = 0; i < 3; i++) {
     loadCustomWeapons();
     initDefaultItemStates();
     populateWeaponTypeSelects();
-    populateSharpnessSelect('white');
+    populateSharpnessSelect(updateSharpnessSelectStyle(););
     syncThemeToggleUI();
     initArtianSelectors();
     loadSettingPresets();
