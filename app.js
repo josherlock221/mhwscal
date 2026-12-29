@@ -147,8 +147,14 @@ function updateSharpnessSelectStyle() {
         element: { phy: [1, 1, 0.9, 0.8, 0.5], maxHits: 6 }
     };
 
-    function getPierceInfo(pierceType, inputHits) {
-        const rule = PIERCE_RULES[pierceType];
+    // 활: pierce = 관통병, dragon = 용화살·용화살 찰나
+    const BOW_PIERCE_RULES = {
+        pierce: { phy: [1.2, 1.2, 0.9, 0.5, 0.3, 0.15, 0.1, 0.05] },
+        dragon: { phy: [1.1, 1.1, ...Array(8).fill(0.75), 0.35, 0.35, 0.1, 0.1, 0.05] }
+    };
+
+    function getPierceInfo(pierceType, inputHits, rules = PIERCE_RULES) {
+        const rule = rules[pierceType];
         if (!rule) return { count: 1, phySum: 1, maxHits: null, segments: null, active: false };
         const count = Math.min(rule.maxHits ?? 30, Math.max(1, Math.round(inputHits) || 1));
         let phySum = 0;
@@ -276,7 +282,8 @@ function updateSharpnessSelectStyle() {
         } else if (isPierce && entry.piercePhyMv !== undefined) {
             shot = {
                 phy_mv: entry.piercePhyMv, elem_mv: entry.pierceElemMv,
-                hits: entry.pierceHits, dmgType: entry.pierceDmgType, parts: null
+                hits: entry.pierceHits, dmgType: entry.pierceDmgType, parts: null,
+                pierceType: entry.pierceShotType
             };
         }
         return {
@@ -286,7 +293,8 @@ function updateSharpnessSelectStyle() {
             parts: shot.parts || null,
             label: BOW_ARROW_LABELS[arrowType] || arrowType,
             charge,
-            dmgType: shot.dmgType || 'shot'
+            dmgType: shot.dmgType || 'shot',
+            pierceType: shot.pierceType || ''
         };
     }
 
@@ -440,6 +448,7 @@ function updateSharpnessSelectStyle() {
             bgAmmoType: '',
             bgAmmoLevel: '',
             bgPierceHits: 1,
+            bowPierceHits: 1,
             bowArrowType: '',
             bowChargeLevel: '',
             monsterName: '',
@@ -1543,6 +1552,7 @@ function updateSharpnessSelectStyle() {
             const phy_mv = parseCsvNumber(r.phymv, 0) ?? 0;
             const elem_mv = parseCsvNumber(r.elemmv, 0) ?? 0;
             const hits = parseCsvNumber(r.hits, 1) ?? 1;
+            const pierceType = String(r.piercetype || '').trim().toLowerCase();
 
             if (!table[arrowType]) table[arrowType] = {};
             if (!table[arrowType][chargeKey]) {
@@ -1556,7 +1566,7 @@ function updateSharpnessSelectStyle() {
                     entry.pierceParts.push({
                         order: partOrder,
                         label: partLabel || `${partOrder}타`,
-                        phy_mv, elem_mv, hits, dmgType
+                        phy_mv, elem_mv, hits, dmgType, pierceType
                     });
                     entry.pierceParts.sort((a, b) => a.order - b.order);
                 } else {
@@ -1564,13 +1574,14 @@ function updateSharpnessSelectStyle() {
                     entry.pierceElemMv = elem_mv;
                     entry.pierceHits = hits;
                     entry.pierceDmgType = dmgType;
+                    entry.pierceShotType = pierceType;
                 }
             } else if (partOrder > 0) {
                 if (!entry.parts) entry.parts = [];
                 entry.parts.push({
                     order: partOrder,
                     label: partLabel || `${partOrder}타`,
-                    phy_mv, elem_mv, hits, dmgType
+                    phy_mv, elem_mv, hits, dmgType, pierceType
                 });
                 entry.parts.sort((a, b) => a.order - b.order);
                 if (partOrder === 1 || entry.phy_mv === 0) {
@@ -1580,6 +1591,7 @@ function updateSharpnessSelectStyle() {
                     entry.dmgType = dmgType;
                 }
             } else {
+                entry.pierceType = pierceType;
                 entry.phy_mv = phy_mv;
                 entry.elem_mv = elem_mv;
                 entry.hits = hits;
@@ -2266,7 +2278,7 @@ if (!keep) applyWeaponPreset(false);
         const segmentRows = (h) => h.segments.map(seg => `
             <div class="sector-grid-row px-2.5 py-1.5" title="1히트 비회심 ${seg.nonCrit.toFixed(1)} / 회심 ${seg.crit.toFixed(1)}">
                 <div class="font-semibold text-slate-900">${seg.from === seg.to ? seg.from : `${seg.from}~${seg.to}`}타</div>
-                <div class="text-center font-mono text-slate-800 font-bold">×${seg.mult.toFixed(1)}</div>
+                <div class="text-center font-mono text-slate-800 font-bold">×${seg.mult.toFixed(2)}</div>
                 <div class="text-center font-mono leading-tight">
                     <div class="text-slate-800 font-bold">${(seg.phy + seg.elem).toFixed(1)}</div>
                     ${seg.elem > 0 ? `<div class="text-[10px] text-mh-muted whitespace-nowrap">${seg.phy.toFixed(1)} + <span class="text-sky-700">${seg.elem.toFixed(1)}</span></div>` : ''}
@@ -2294,11 +2306,11 @@ if (!keep) applyWeaponPreset(false);
         if (totalEl) totalEl.textContent = hitResults.reduce((sum, h) => sum + h.expected * h.hits, 0).toFixed(1);
         const countEl = getElement(`${prefix}DetailHitCount`);
         if (countEl) countEl.textContent = formatHitSummary(hitResults);
-        if (prefix === 'bg') {
+        {
             const isPierce = hitResults.some(h => h.segments);
             const titles = isPierce ? ['히트', '배율', '1히트', '소계'] : ['타격', '모션 / 속성', '1발 기대값', '소계'];
             titles.forEach((title, i) => {
-                const head = getElement(`bgHead${i + 1}`);
+                const head = getElement(`${prefix}Head${i + 1}`);
                 if (head) head.textContent = title;
             });
         }
@@ -2689,7 +2701,9 @@ if (!keep) applyWeaponPreset(false);
                 const phy = total_atk * physBaseMod * (p.phy_mv / 100) * (getPartPhysicalHitzone(p) / 100) * enrageMult;
                 const elem = (partElem / 10) * elemBaseMod * partElemMv * (elem_hz / 100) * enrageMult;
                 // 관통: 탄 1발이 여러 번 명중. 물리는 타수별 감소, 속성은 매 타 그대로
-                const pierce = getPierceInfo(isBG ? p.pierceType : '', STATE.context.bgPierceHits);
+                const pierce = isBG
+                    ? getPierceInfo(p.pierceType, STATE.context.bgPierceHits)
+                    : getPierceInfo(p.pierceType, STATE.context.bowPierceHits, BOW_PIERCE_RULES);
                 const shotPhy = phy * pierce.phySum;
                 const shotElem = elem * pierce.count;
                 const expPhy = shotPhy * (1 + (critMult - 1) * critRate);
@@ -2722,6 +2736,10 @@ if (!keep) applyWeaponPreset(false);
             critTotal = sumHits('crit');
             hitSummary = formatHitSummary(hitResults);
             renderHitRows(isBG ? 'bg' : 'bow', hitResults);
+
+            if (isBow) {
+                getElement('bowPierceRow')?.classList.toggle('hidden', !parts.some(p => BOW_PIERCE_RULES[p.pierceType]));
+            }
 
             if (isBG) {
                 const pierceType = parts.map(p => p.pierceType).find(t => PIERCE_RULES[t]);
@@ -2791,6 +2809,7 @@ if (!keep) applyWeaponPreset(false);
         { snap: 'bgAmmoType', sec: 'context', prop: 'bgAmmoType', dom: 'bgAmmoType', type: 'str', def: '' },
         { snap: 'bgAmmoLevel', sec: 'context', prop: 'bgAmmoLevel', dom: 'bgAmmoLevel', type: 'str', def: '' },
         { snap: 'bgPierceHits', sec: 'context', prop: 'bgPierceHits', dom: 'bgPierceHits', type: 'num', def: 1, min: 1, max: 30 },
+        { snap: 'bowPierceHits', sec: 'context', prop: 'bowPierceHits', dom: 'bowPierceHits', type: 'num', def: 1, min: 1, max: 30 },
         { snap: 'bowArrowType', sec: 'context', prop: 'bowArrowType', dom: 'bowArrowType', type: 'str', def: '' },
         { snap: 'bowChargeLevel', sec: 'context', prop: 'bowChargeLevel', dom: 'bowChargeLevel', type: 'str', def: '' }
     ];
