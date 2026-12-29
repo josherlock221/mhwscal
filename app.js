@@ -141,6 +141,21 @@ function updateSharpnessSelectStyle() {
         return 'slash';
     }
 
+    // 관통 감소: 1타부터 순서대로의 물리 배율. 마지막 값은 이후 타수에 계속 적용. 속성에는 감소 없음.
+    const PIERCE_RULES = {
+        pierce: { phy: [1, 1, 0.9, 0.8, 0.7] },
+        element: { phy: [1, 1, 0.9, 0.8, 0.5], maxHits: 6 }
+    };
+
+    function getPierceInfo(pierceType, inputHits) {
+        const rule = PIERCE_RULES[pierceType];
+        if (!rule) return { count: 1, phySum: 1, maxHits: null, active: false };
+        const count = Math.min(rule.maxHits ?? 30, Math.max(1, Math.round(inputHits) || 1));
+        let phySum = 0;
+        for (let i = 0; i < count; i++) phySum += rule.phy[Math.min(i, rule.phy.length - 1)];
+        return { count, phySum, maxHits: rule.maxHits ?? null, active: true };
+    }
+
     let BOWGUN_AMMO_TABLES = {};
     const BOWGUN_AMMO_LABELS = {};
 
@@ -205,6 +220,7 @@ function updateSharpnessSelectStyle() {
             ignorePhyHz: isIgnorePhyHz,
             ignoreCrit: Boolean(entry.ignoreCrit),
             dmgType: entry.dmgType || 'shot',
+            pierceType: entry.pierceType || '',
             forceElemType: entry.elemType || null
         };
     }
@@ -416,6 +432,7 @@ function updateSharpnessSelectStyle() {
             glShellPower: 'normal',
             bgAmmoType: '',
             bgAmmoLevel: '',
+            bgPierceHits: 1,
             bowArrowType: '',
             bowChargeLevel: '',
             monsterName: '',
@@ -1458,13 +1475,14 @@ function updateSharpnessSelectStyle() {
             const hits = parseCsvNumber(r.hits, 1) ?? 1;
             const ignorePhyHz = Boolean(parseCsvNumber(r.ignorephyhz, 0));
             const ignoreCrit = Boolean(parseCsvNumber(r.ignorecrit, 0));
+            const pierceType = String(r.piercetype || '').trim().toLowerCase();
 
             if (!tables[tableKey]) tables[tableKey] = {};
             if (!tables[tableKey][ammoType]) tables[tableKey][ammoType] = {};
 
             if (!tables[tableKey][ammoType][levelKey]) {
                 tables[tableKey][ammoType][levelKey] = {
-                    phy_mv, elemVal, elemType, dmgType, hits, ignorePhyHz, ignoreCrit, parts: null
+                    phy_mv, elemVal, elemType, dmgType, hits, ignorePhyHz, ignoreCrit, pierceType, parts: null
                 };
             }
             const entry = tables[tableKey][ammoType][levelKey];
@@ -1473,7 +1491,7 @@ function updateSharpnessSelectStyle() {
                 entry.parts.push({
                     order: partOrder,
                     label: partLabel || `${partOrder}타`,
-                    phy_mv, elemVal, elemType, dmgType, hits, ignorePhyHz, ignoreCrit
+                    phy_mv, elemVal, elemType, dmgType, hits, ignorePhyHz, ignoreCrit, pierceType
                 });
                 entry.parts.sort((a, b) => a.order - b.order);
             }
@@ -2231,7 +2249,10 @@ if (!keep) applyWeaponPreset(false);
         if (!container) return;
         container.innerHTML = hitResults.map(h => `
             <div class="sector-grid-row px-2.5 py-1.5" title="1발 비회심 ${h.nonCrit.toFixed(1)} / 회심 ${h.crit.toFixed(1)}">
-                <div class="font-semibold text-slate-900">${escapeHtml(h.label)}</div>
+                <div class="font-semibold text-slate-900 leading-tight">
+                    <div>${escapeHtml(h.label)}</div>
+                    ${h.subText ? `<div class="text-[10px] text-mh-muted">${escapeHtml(h.subText)}</div>` : ''}
+                </div>
                 <div class="text-center font-mono leading-tight">
                     <div class="text-slate-800 font-bold">${escapeHtml(h.motionText)}</div>
                     ${h.elemText ? `<div class="text-[10px] text-sky-700">${escapeHtml(h.elemText)}</div>` : ''}
@@ -2633,14 +2654,19 @@ if (!keep) applyWeaponPreset(false);
 
                 const phy = total_atk * physBaseMod * (p.phy_mv / 100) * (getPartPhysicalHitzone(p) / 100) * enrageMult;
                 const elem = (partElem / 10) * elemBaseMod * partElemMv * (elem_hz / 100) * enrageMult;
-                const expPhy = phy * (1 + (critMult - 1) * critRate);
-                const expElem = elem * (1 + (critElemMult - 1) * critRate);
+                // 관통: 탄 1발이 여러 번 명중. 물리는 타수별 감소, 속성은 매 타 그대로
+                const pierce = getPierceInfo(isBG ? p.pierceType : '', STATE.context.bgPierceHits);
+                const shotPhy = phy * pierce.phySum;
+                const shotElem = elem * pierce.count;
+                const expPhy = shotPhy * (1 + (critMult - 1) * critRate);
+                const expElem = shotElem * (1 + (critElemMult - 1) * critRate);
                 return {
                     label: p.label, hits: p.hits ?? 1,
                     motionText: isBow ? String(p.phy_mv) : `${p.phy_mv}%`,
                     elemText: isBow ? `속성 ×${partElemMv.toFixed(2)}` : (elemVal > 0 ? `속성 ${elemVal}` : ''),
-                    nonCrit: phy + elem,
-                    crit: phy * critMult + elem * critElemMult,
+                    subText: pierce.active ? `관통 ${pierce.count}타` : '',
+                    nonCrit: shotPhy + shotElem,
+                    crit: shotPhy * critMult + shotElem * critElemMult,
                     expPhy, expElem, expected: expPhy + expElem
                 };
             });
@@ -2652,6 +2678,13 @@ if (!keep) applyWeaponPreset(false);
             critTotal = sumHits('crit');
             hitCount = hitResults.reduce((sum, h) => sum + h.hits, 0);
             renderHitRows(isBG ? 'bg' : 'bow', hitResults);
+
+            if (isBG) {
+                const pierceType = parts.map(p => p.pierceType).find(t => PIERCE_RULES[t]);
+                getElement('bgPierceRow')?.classList.toggle('hidden', !pierceType);
+                const maxHits = PIERCE_RULES[pierceType]?.maxHits;
+                if (getElement('bgPierceNote')) getElement('bgPierceNote').textContent = maxHits ? `최대 ${maxHits}타` : '1발당';
+            }
         }
         if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitCount}발 합계` : '';
 
@@ -2713,6 +2746,7 @@ if (!keep) applyWeaponPreset(false);
         { snap: 'glShellPower', sec: 'context', prop: 'glShellPower', dom: 'glShellPower', type: 'str', def: 'normal' },
         { snap: 'bgAmmoType', sec: 'context', prop: 'bgAmmoType', dom: 'bgAmmoType', type: 'str', def: '' },
         { snap: 'bgAmmoLevel', sec: 'context', prop: 'bgAmmoLevel', dom: 'bgAmmoLevel', type: 'str', def: '' },
+        { snap: 'bgPierceHits', sec: 'context', prop: 'bgPierceHits', dom: 'bgPierceHits', type: 'num', def: 1, min: 1, max: 30 },
         { snap: 'bowArrowType', sec: 'context', prop: 'bowArrowType', dom: 'bowArrowType', type: 'str', def: '' },
         { snap: 'bowChargeLevel', sec: 'context', prop: 'bowChargeLevel', dom: 'bowChargeLevel', type: 'str', def: '' }
     ];
