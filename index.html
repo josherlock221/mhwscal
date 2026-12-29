@@ -494,11 +494,17 @@
                         </div>
                         <div class="sector-grid-row mh-header-row">
                             <div>화살</div>
-                            <div class="text-center">물리 모션</div>
-                            <div class="text-center">속성 배율</div>
-                            <div class="text-right">발수</div>
+                            <div class="text-center">모션 / 속성</div>
+                            <div class="text-center">1발 기대값</div>
+                            <div class="text-right">소계</div>
                         </div>
-                        <div id="bowDetailRows" class="divide-y divide-mh-border/60 text-xs"></div>
+                        <div id="bowDetailRows" class="divide-y divide-mh-border/60 text-xs max-h-48 overflow-y-auto"></div>
+                        <div class="sector-grid-row px-2.5 py-1.5 border-t border-mh-border bg-mh-bg text-xs font-extrabold">
+                            <div class="text-mh-gold">합계</div>
+                            <div></div>
+                            <div id="bowDetailHitCount" class="text-center font-mono text-mh-muted">0발</div>
+                            <div id="bowDetailTotal" class="text-right font-mono text-slate-900">0.0</div>
+                        </div>
                     </section>
 
                     <section class="sector-card">

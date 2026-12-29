@@ -247,14 +247,23 @@ function updateSharpnessSelectStyle() {
         const chargesObj = BOW_ARROW_TABLE[arrowType] || {};
         const entry = chargesObj[charge] || chargesObj[Object.keys(chargesObj)[0]] || { phy_mv: 0, elem_mv: 0, hits: 1, dmgType: 'shot' };
         const isPierce = getElement('bowCoating')?.value === 'pierce';
+        let shot = entry;
+        if (isPierce && entry.pierceParts) {
+            shot = { ...entry.pierceParts[0], parts: entry.pierceParts };
+        } else if (isPierce && entry.piercePhyMv !== undefined) {
+            shot = {
+                phy_mv: entry.piercePhyMv, elem_mv: entry.pierceElemMv,
+                hits: entry.pierceHits, dmgType: entry.pierceDmgType, parts: null
+            };
+        }
         return {
-            phy_mv: isPierce ? (entry.piercePhyMv ?? entry.phy_mv) : entry.phy_mv,
-            elem_mv: isPierce ? (entry.pierceElemMv ?? entry.elem_mv) : entry.elem_mv,
-            hits: entry.hits ?? 1,
-            parts: entry.parts || null,
+            phy_mv: shot.phy_mv,
+            elem_mv: shot.elem_mv,
+            hits: shot.hits ?? 1,
+            parts: shot.parts || null,
             label: BOW_ARROW_LABELS[arrowType] || arrowType,
             charge,
-            dmgType: entry.dmgType || 'shot'
+            dmgType: shot.dmgType || 'shot'
         };
     }
 
@@ -1517,8 +1526,20 @@ function updateSharpnessSelectStyle() {
 
             const entry = table[arrowType][chargeKey];
             if (coating === 'pierce') {
-                entry.piercePhyMv = phy_mv;
-                entry.pierceElemMv = elem_mv;
+                if (partOrder > 0) {
+                    if (!entry.pierceParts) entry.pierceParts = [];
+                    entry.pierceParts.push({
+                        order: partOrder,
+                        label: partLabel || `${partOrder}타`,
+                        phy_mv, elem_mv, hits, dmgType
+                    });
+                    entry.pierceParts.sort((a, b) => a.order - b.order);
+                } else {
+                    entry.piercePhyMv = phy_mv;
+                    entry.pierceElemMv = elem_mv;
+                    entry.pierceHits = hits;
+                    entry.pierceDmgType = dmgType;
+                }
             } else if (partOrder > 0) {
                 if (!entry.parts) entry.parts = [];
                 entry.parts.push({
@@ -2101,7 +2122,6 @@ if (!keep) applyWeaponPreset(false);
             syncBowgunAmmoSelectors();
         } else if (isBow) {
             syncBowArrowSelectors();
-            renderBowDetailRows();
         } else {
             const mPresetEl = getElement('motionPresetSelect');
             if (mPresetEl) {
@@ -2184,30 +2204,37 @@ if (!keep) applyWeaponPreset(false);
 
     function onBowArrowChange(recalc = true) {
         syncBowArrowSelectors();
-        renderBowDetailRows();
         if (recalc) calculateDamage();
     }
 
     function onBowCoatingChange() {
-        renderBowDetailRows();
         calculateDamage();
     }
 
-    function renderBowgunDetailRows(hitResults) {
-        const container = getElement('bgDetailRows');
-        const badge = getElement('bgDetailModeBadge');
+    function updateDetailBadges() {
+        const bgBadge = getElement('bgDetailModeBadge');
         const rapidOn = getElement('bgRapidFire')?.value === '1';
         const chaseOn = getElement('bgChaseShot')?.value === '1';
-        if (badge) {
-            badge.textContent = (rapidOn && chaseOn) ? '속사+체이스' : (rapidOn ? '속사' : (chaseOn ? '체이스샷' : '일반'));
+        if (bgBadge) {
+            bgBadge.textContent = (rapidOn && chaseOn) ? '속사+체이스' : (rapidOn ? '속사' : (chaseOn ? '체이스샷' : '일반'));
         }
+        const bowBadge = getElement('bowDetailBadge');
+        if (bowBadge) {
+            const charge = getSelectedBowArrowData().charge;
+            bowBadge.textContent = charge === '0' ? '기본' : `${charge}차지`;
+        }
+    }
+
+    // prefix: 'bg'(보우건) 또는 'bow'(활)
+    function renderHitRows(prefix, hitResults) {
+        const container = getElement(`${prefix}DetailRows`);
         if (!container) return;
         container.innerHTML = hitResults.map(h => `
             <div class="sector-grid-row px-2.5 py-1.5" title="1발 비회심 ${h.nonCrit.toFixed(1)} / 회심 ${h.crit.toFixed(1)}">
                 <div class="font-semibold text-slate-900">${escapeHtml(h.label)}</div>
                 <div class="text-center font-mono leading-tight">
-                    <div class="text-slate-800 font-bold">${h.phy_mv}%</div>
-                    ${h.elemVal > 0 ? `<div class="text-[10px] text-sky-700">속성 ${h.elemVal}</div>` : ''}
+                    <div class="text-slate-800 font-bold">${escapeHtml(h.motionText)}</div>
+                    ${h.elemText ? `<div class="text-[10px] text-sky-700">${escapeHtml(h.elemText)}</div>` : ''}
                 </div>
                 <div class="text-center font-mono text-slate-800 font-bold">${h.expected.toFixed(1)}</div>
                 <div class="text-right font-mono leading-tight">
@@ -2216,27 +2243,10 @@ if (!keep) applyWeaponPreset(false);
                 </div>
             </div>
         `).join('');
-        const totalEl = getElement('bgDetailTotal');
+        const totalEl = getElement(`${prefix}DetailTotal`);
         if (totalEl) totalEl.textContent = hitResults.reduce((sum, h) => sum + h.expected * h.hits, 0).toFixed(1);
-        const countEl = getElement('bgDetailHitCount');
+        const countEl = getElement(`${prefix}DetailHitCount`);
         if (countEl) countEl.textContent = `${hitResults.reduce((sum, h) => sum + h.hits, 0)}발`;
-    }
-
-    function renderBowDetailRows() {
-        const container = getElement('bowDetailRows');
-        if (!container) return;
-        const data = getSelectedBowArrowData();
-        const badge = getElement('bowDetailBadge');
-        if (badge) badge.textContent = data.charge === '0' ? '기본' : `${data.charge}차지`;
-        const parts = data.parts || [{ label: data.label, phy_mv: data.phy_mv, elem_mv: data.elem_mv, hits: data.hits }];
-        container.innerHTML = parts.map(p => `
-            <div class="sector-grid-row px-2.5 py-1.5">
-                <div class="font-semibold text-slate-900">${escapeHtml(p.label)}</div>
-                <div class="text-center font-mono text-slate-800 font-bold">${p.phy_mv}</div>
-                <div class="text-center font-mono text-sky-700 font-semibold">×${Number(p.elem_mv).toFixed(2)}</div>
-                <div class="text-right font-mono text-mh-muted">${p.hits}발</div>
-            </div>
-        `).join('');
     }
 
     function resetAllConditions() {
@@ -2605,25 +2615,30 @@ if (!keep) applyWeaponPreset(false);
 
         // [보우건] 타격마다 모션·속성치·육질·회심 여부가 다르므로 따로 계산해 (1발 대미지 × 발수)를 합산한다.
         let hitCount = 1;
-        if (isBG) {
-            const bgData = getSelectedBowgunAmmoData();
-            const parts = bgData.parts || [{ ...bgData, label: '명중' }];
+        updateDetailBadges();
+        if (isBG || isBow) {
+            const shotData = isBG ? getSelectedBowgunAmmoData() : getSelectedBowArrowData();
+            const parts = shotData.parts || [{ ...shotData, label: isBG ? '명중' : shotData.label }];
             const hitResults = parts.map(p => {
+                // 보우건은 탄의 속성치, 활은 무기 속성치 × 타격별 속성 배율
                 const elemVal = p.elemVal || 0;
-                const partElem = elemVal > 0
+                const partElem = isBow ? total_elem : (elemVal > 0
                     ? (isBowgunElemAmmo ? (total_atk / 100) * elemVal * elem_mult + elem_add : elemVal * elem_mult + elem_add)
-                    : 0;
+                    : 0);
+                const partElemMv = isBow ? (p.elem_mv || 0) : (elemVal > 0 ? 1 : 0);
                 const noCrit = Boolean(p.ignoreCrit);
                 // 상시 값(critMult)은 첫 타격의 회심 무시 여부와 상관없이 다시 구한다.
                 const critMult = noCrit || isZero ? 1 : (isNegative ? 0.75 : critBaseMult);
                 const critElemMult = noCrit || isZero || isNegative ? 1 : critElemBaseMult;
 
                 const phy = total_atk * physBaseMod * (p.phy_mv / 100) * (getPartPhysicalHitzone(p) / 100) * enrageMult;
-                const elem = (partElem / 10) * elemBaseMod * (elemVal > 0 ? 1 : 0) * (elem_hz / 100) * enrageMult;
+                const elem = (partElem / 10) * elemBaseMod * partElemMv * (elem_hz / 100) * enrageMult;
                 const expPhy = phy * (1 + (critMult - 1) * critRate);
                 const expElem = elem * (1 + (critElemMult - 1) * critRate);
                 return {
-                    label: p.label, phy_mv: p.phy_mv, elemVal, hits: p.hits ?? 1,
+                    label: p.label, hits: p.hits ?? 1,
+                    motionText: isBow ? String(p.phy_mv) : `${p.phy_mv}%`,
+                    elemText: isBow ? `속성 ×${partElemMv.toFixed(2)}` : (elemVal > 0 ? `속성 ${elemVal}` : ''),
                     nonCrit: phy + elem,
                     crit: phy * critMult + elem * critElemMult,
                     expPhy, expElem, expected: expPhy + expElem
@@ -2636,9 +2651,9 @@ if (!keep) applyWeaponPreset(false);
             nonCritTotal = sumHits('nonCrit');
             critTotal = sumHits('crit');
             hitCount = hitResults.reduce((sum, h) => sum + h.hits, 0);
-            renderBowgunDetailRows(hitResults);
+            renderHitRows(isBG ? 'bg' : 'bow', hitResults);
         }
-        if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = isBG ? `${hitCount}발 합계` : '';
+        if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitCount}발 합계` : '';
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
         if (getElement('expectedPhysDamage')) getElement('expectedPhysDamage').textContent = phy_dam.toFixed(1);
