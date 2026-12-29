@@ -350,9 +350,7 @@ function updateSharpnessSelectStyle() {
     ]);
 
     const ALWAYS_ON_SKILL_IDS = new Set([
-        'attackBoost', 'elemResistanceConv', 'bludgeoner', 'elementAttack',
-        'superCrit', 'critElement', 'criticalEye', 'demondrug',
-        'mealBuff', 'powerCharm', 'seriesEarthGrace'
+        '공격', '내성 변환', '둔기 사용', '속사 강화', '속성 공격 강화', '심안', '포술', '탄/화살 강화', '탄도 강화', '특수 사격 강화', '슈퍼회심', '회심격[속성]', '간파', '귀인약', '식사', '힘의 부적', '불굴'
     ]);
 
     const DEFAULT_GAME_DB = {
@@ -1117,7 +1115,7 @@ function updateSharpnessSelectStyle() {
 
             const noteSample = normalizedRules.find(r => r.note)?.note;
             if (noteSample) skill.note = noteSample;
-            if (ALWAYS_ON_SKILL_IDS.has(skill.id)) {
+            if (ALWAYS_ON_SKILL_IDS.has(skill.name)) {
                 skill.defaultUptime = null;
             }
             patchedCount++;
