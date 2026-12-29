@@ -364,7 +364,7 @@ function updateSharpnessSelectStyle() {
         if (motionSelect) {
             const prevId = motionSelect.value;
             motionSelect.innerHTML = `<option value="manual">직접 입력</option>` +
-                glMotions.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv} / 불 ${m.elemVal})</option>`).join('');
+                glMotions.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv} / 불 ${m.elemVal}${m.hits > 1 ? ` / ${m.hits}히트` : ''})</option>`).join('');
             motionSelect.value = (prevId && (prevId === 'manual' || glMotions.some(m => m.id === prevId))) ? prevId : (glMotions[0]?.id || 'manual');
         }
         applyMotionPreset(recalc);
@@ -2762,7 +2762,19 @@ if (!keep) applyWeaponPreset(false);
                 if (getElement('bgPierceNote')) getElement('bgPierceNote').textContent = maxHits ? `최대 ${maxHits}타` : '1발당';
             }
         }
-        if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitSummary} 합계` : '';
+        // [건랜스 포격] CSV 값은 1히트 기준이므로 히트 수만큼 합산한다.
+        if (glShellMotion) {
+            const shellHits = glShellMotion.hits || 1;
+            hitSummary = `1히트 ${expectedTotal.toFixed(1)} × ${shellHits}히트`;
+            phy_dam *= shellHits;
+            elem_dam *= shellHits;
+            expectedTotal *= shellHits;
+            nonCritTotal *= shellHits;
+            critTotal *= shellHits;
+        }
+        if (getElement('expectedHitNote')) {
+            getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitSummary} 합계` : (glShellMotion ? hitSummary : '');
+        }
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
         if (getElement('expectedPhysDamage')) getElement('expectedPhysDamage').textContent = phy_dam.toFixed(1);
