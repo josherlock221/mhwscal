@@ -149,11 +149,18 @@ function updateSharpnessSelectStyle() {
 
     function getPierceInfo(pierceType, inputHits) {
         const rule = PIERCE_RULES[pierceType];
-        if (!rule) return { count: 1, phySum: 1, maxHits: null, active: false };
+        if (!rule) return { count: 1, phySum: 1, maxHits: null, segments: null, active: false };
         const count = Math.min(rule.maxHits ?? 30, Math.max(1, Math.round(inputHits) || 1));
         let phySum = 0;
-        for (let i = 0; i < count; i++) phySum += rule.phy[Math.min(i, rule.phy.length - 1)];
-        return { count, phySum, maxHits: rule.maxHits ?? null, active: true };
+        const segments = [];
+        for (let i = 0; i < count; i++) {
+            const mult = rule.phy[Math.min(i, rule.phy.length - 1)];
+            phySum += mult;
+            const last = segments[segments.length - 1];
+            if (last && last.mult === mult) last.to = i + 1;
+            else segments.push({ from: i + 1, to: i + 1, mult });
+        }
+        return { count, phySum, maxHits: rule.maxHits ?? null, segments, active: true };
     }
 
     let BOWGUN_AMMO_TABLES = {};
@@ -2243,15 +2250,34 @@ if (!keep) applyWeaponPreset(false);
         }
     }
 
+    // 발 = 발사 수, 히트 = 명중 횟수 (관통 탄은 1발이 여러 번 명중)
+    function formatHitSummary(hitResults) {
+        const shots = hitResults.reduce((sum, h) => sum + h.hits, 0);
+        if (!hitResults.some(h => h.pierceCount)) return `${shots}발`;
+        const total = hitResults.reduce((sum, h) => sum + h.hits * (h.pierceCount || 1), 0);
+        return `${shots}발 · ${total}히트`;
+    }
+
     // prefix: 'bg'(보우건) 또는 'bow'(활)
     function renderHitRows(prefix, hitResults) {
         const container = getElement(`${prefix}DetailRows`);
         if (!container) return;
-        container.innerHTML = hitResults.map(h => `
+        // 관통 탄은 1발 안의 히트를 배율 구간별로 보여준다
+        const segmentRows = (h) => h.segments.map(seg => `
+            <div class="sector-grid-row px-2.5 py-1.5" title="1히트 비회심 ${seg.nonCrit.toFixed(1)} / 회심 ${seg.crit.toFixed(1)}">
+                <div class="font-semibold text-slate-900">${seg.from === seg.to ? seg.from : `${seg.from}~${seg.to}`}타</div>
+                <div class="text-center font-mono text-slate-800 font-bold">×${seg.mult.toFixed(1)}</div>
+                <div class="text-center font-mono leading-tight">
+                    <div class="text-slate-800 font-bold">${(seg.phy + seg.elem).toFixed(1)}</div>
+                    ${seg.elem > 0 ? `<div class="text-[10px] text-mh-muted whitespace-nowrap">${seg.phy.toFixed(1)} + <span class="text-sky-700">${seg.elem.toFixed(1)}</span></div>` : ''}
+                </div>
+                <div class="text-right font-mono text-slate-900 font-bold">${((seg.phy + seg.elem) * seg.count).toFixed(1)}</div>
+            </div>
+        `).join('');
+        container.innerHTML = hitResults.map(h => h.segments ? segmentRows(h) : `
             <div class="sector-grid-row px-2.5 py-1.5" title="1발 비회심 ${h.nonCrit.toFixed(1)} / 회심 ${h.crit.toFixed(1)}">
                 <div class="font-semibold text-slate-900 leading-tight">
                     <div>${escapeHtml(h.label)}</div>
-                    ${h.subText ? `<div class="text-[10px] text-mh-muted">${escapeHtml(h.subText)}</div>` : ''}
                 </div>
                 <div class="text-center font-mono leading-tight">
                     <div class="text-slate-800 font-bold">${escapeHtml(h.motionText)}</div>
@@ -2267,7 +2293,15 @@ if (!keep) applyWeaponPreset(false);
         const totalEl = getElement(`${prefix}DetailTotal`);
         if (totalEl) totalEl.textContent = hitResults.reduce((sum, h) => sum + h.expected * h.hits, 0).toFixed(1);
         const countEl = getElement(`${prefix}DetailHitCount`);
-        if (countEl) countEl.textContent = `${hitResults.reduce((sum, h) => sum + h.hits, 0)}발`;
+        if (countEl) countEl.textContent = formatHitSummary(hitResults);
+        if (prefix === 'bg') {
+            const isPierce = hitResults.some(h => h.segments);
+            const titles = isPierce ? ['히트', '배율', '1히트', '소계'] : ['타격', '모션 / 속성', '1발 기대값', '소계'];
+            titles.forEach((title, i) => {
+                const head = getElement(`bgHead${i + 1}`);
+                if (head) head.textContent = title;
+            });
+        }
     }
 
     function resetAllConditions() {
@@ -2635,7 +2669,7 @@ if (!keep) applyWeaponPreset(false);
         let expectedTotal = phy_dam + elem_dam;
 
         // [보우건] 타격마다 모션·속성치·육질·회심 여부가 다르므로 따로 계산해 (1발 대미지 × 발수)를 합산한다.
-        let hitCount = 1;
+        let hitSummary = '';
         updateDetailBadges();
         if (isBG || isBow) {
             const shotData = isBG ? getSelectedBowgunAmmoData() : getSelectedBowArrowData();
@@ -2664,7 +2698,17 @@ if (!keep) applyWeaponPreset(false);
                     label: p.label, hits: p.hits ?? 1,
                     motionText: isBow ? String(p.phy_mv) : `${p.phy_mv}%`,
                     elemText: isBow ? `속성 ×${partElemMv.toFixed(2)}` : (elemVal > 0 ? `속성 ${elemVal}` : ''),
-                    subText: pierce.active ? `관통 ${pierce.count}타` : '',
+                    pierceCount: pierce.active ? pierce.count : 0,
+                    segments: pierce.segments && pierce.segments.map(seg => {
+                        const segPhy = phy * seg.mult * (1 + (critMult - 1) * critRate);
+                        const segElem = elem * (1 + (critElemMult - 1) * critRate);
+                        return {
+                            ...seg, count: seg.to - seg.from + 1,
+                            phy: segPhy, elem: segElem,
+                            nonCrit: phy * seg.mult + elem,
+                            crit: phy * seg.mult * critMult + elem * critElemMult
+                        };
+                    }),
                     nonCrit: shotPhy + shotElem,
                     crit: shotPhy * critMult + shotElem * critElemMult,
                     expPhy, expElem, expected: expPhy + expElem
@@ -2676,7 +2720,7 @@ if (!keep) applyWeaponPreset(false);
             expectedTotal = phy_dam + elem_dam;
             nonCritTotal = sumHits('nonCrit');
             critTotal = sumHits('crit');
-            hitCount = hitResults.reduce((sum, h) => sum + h.hits, 0);
+            hitSummary = formatHitSummary(hitResults);
             renderHitRows(isBG ? 'bg' : 'bow', hitResults);
 
             if (isBG) {
@@ -2686,7 +2730,7 @@ if (!keep) applyWeaponPreset(false);
                 if (getElement('bgPierceNote')) getElement('bgPierceNote').textContent = maxHits ? `최대 ${maxHits}타` : '1발당';
             }
         }
-        if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitCount}발 합계` : '';
+        if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitSummary} 합계` : '';
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
         if (getElement('expectedPhysDamage')) getElement('expectedPhysDamage').textContent = phy_dam.toFixed(1);
