@@ -1855,6 +1855,17 @@ function updateSharpnessSelectStyle() {
         if (recalc) calculateDamage();
     }
 
+    // 몬스터를 선택한 상태면 타격의 대미지 타입에 맞는 육질을, 직접 입력·수동 보정이면 입력값을 쓴다.
+    function getPartPhysicalHitzone(part) {
+        if (part.ignorePhyHz) return 100;
+        const monster = getSelectedMonsterEntry();
+        const hz = monster?.parts?.[STATE.context.partName]?.[STATE.context.monsterState];
+        if (hz && !STATE.context.hitzoneManualOverride) {
+            return sanitizeNumber(hz[part.dmgType || 'shot'], 0, 0, 200);
+        }
+        return STATE.context.phy_hz;
+    }
+
     function syncMonsterHitzoneIfSelected() {
         if (getSelectedMonsterEntry() && !STATE.context.hitzoneManualOverride) {
             applyMonsterPartHitzone(false);
@@ -2088,7 +2099,6 @@ if (!keep) applyWeaponPreset(false);
             onGunlanceShellChange(false);
         } else if (isBG) {
             syncBowgunAmmoSelectors();
-            renderBowgunDetailRows();
         } else if (isBow) {
             syncBowArrowSelectors();
             renderBowDetailRows();
@@ -2162,14 +2172,12 @@ if (!keep) applyWeaponPreset(false);
 
     function onBowgunModeChange() {
         syncBowgunAmmoSelectors();
-        renderBowgunDetailRows();
         syncMonsterHitzoneIfSelected();
         calculateDamage();
     }
 
     function onBowgunAmmoChange(recalc = true) {
         syncBowgunAmmoSelectors();
-        renderBowgunDetailRows();
         syncMonsterHitzoneIfSelected();
         if (recalc) calculateDamage();
     }
@@ -2185,25 +2193,33 @@ if (!keep) applyWeaponPreset(false);
         calculateDamage();
     }
 
-    function renderBowgunDetailRows() {
+    function renderBowgunDetailRows(hitResults) {
         const container = getElement('bgDetailRows');
-        if (!container) return;
-        const data = getSelectedBowgunAmmoData();
         const badge = getElement('bgDetailModeBadge');
         const rapidOn = getElement('bgRapidFire')?.value === '1';
         const chaseOn = getElement('bgChaseShot')?.value === '1';
         if (badge) {
             badge.textContent = (rapidOn && chaseOn) ? '속사+체이스' : (rapidOn ? '속사' : (chaseOn ? '체이스샷' : '일반'));
         }
-        const parts = data.parts || [{ label: '명중', phy_mv: data.phy_mv, elemVal: data.elemVal, hits: data.hits }];
-        container.innerHTML = parts.map(p => `
-            <div class="sector-grid-row px-2.5 py-1.5">
-                <div class="font-semibold text-slate-900">${escapeHtml(p.label)}</div>
-                <div class="text-center font-mono text-slate-800 font-bold">${p.phy_mv}%</div>
-                <div class="text-center font-mono text-sky-700 font-semibold">${p.elemVal > 0 ? `속성 ${p.elemVal}` : '-'}</div>
-                <div class="text-right font-mono text-mh-muted">${p.hits}발</div>
+        if (!container) return;
+        container.innerHTML = hitResults.map(h => `
+            <div class="sector-grid-row px-2.5 py-1.5" title="1발 비회심 ${h.nonCrit.toFixed(1)} / 회심 ${h.crit.toFixed(1)}">
+                <div class="font-semibold text-slate-900">${escapeHtml(h.label)}</div>
+                <div class="text-center font-mono leading-tight">
+                    <div class="text-slate-800 font-bold">${h.phy_mv}%</div>
+                    ${h.elemVal > 0 ? `<div class="text-[10px] text-sky-700">속성 ${h.elemVal}</div>` : ''}
+                </div>
+                <div class="text-center font-mono text-slate-800 font-bold">${h.expected.toFixed(1)}</div>
+                <div class="text-right font-mono leading-tight">
+                    <div class="text-slate-900 font-bold">${(h.expected * h.hits).toFixed(1)}</div>
+                    <div class="text-[10px] text-mh-muted">×${h.hits}발</div>
+                </div>
             </div>
         `).join('');
+        const totalEl = getElement('bgDetailTotal');
+        if (totalEl) totalEl.textContent = hitResults.reduce((sum, h) => sum + h.expected * h.hits, 0).toFixed(1);
+        const countEl = getElement('bgDetailHitCount');
+        if (countEl) countEl.textContent = `${hitResults.reduce((sum, h) => sum + h.hits, 0)}발`;
     }
 
     function renderBowDetailRows() {
@@ -2577,15 +2593,52 @@ if (!keep) applyWeaponPreset(false);
             nonCritPhyDam = total_atk * physBaseMod * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
             nonCritElemDam = (total_elem / 10) * elemBaseMod * elem_mv * (elem_hz / 100) * enrageMult;
         }
-        const nonCritTotal = nonCritPhyDam + nonCritElemDam;
+        let nonCritTotal = nonCritPhyDam + nonCritElemDam;
 
         const critPhyDam = ignoreCrit ? nonCritPhyDam : nonCritPhyDam * effectiveCritMult;
         const critElemDam = ignoreCrit ? nonCritElemDam : nonCritElemDam * effectiveCritElemMult;
-        const critTotal = critPhyDam + critElemDam;
+        let critTotal = critPhyDam + critElemDam;
 
-        const phy_dam = ignoreCrit ? nonCritPhyDam : nonCritPhyDam * expectedCritMult;
-        const elem_dam = ignoreCrit ? nonCritElemDam : nonCritElemDam * expectedElemCritMult;
-        const expectedTotal = phy_dam + elem_dam;
+        let phy_dam = ignoreCrit ? nonCritPhyDam : nonCritPhyDam * expectedCritMult;
+        let elem_dam = ignoreCrit ? nonCritElemDam : nonCritElemDam * expectedElemCritMult;
+        let expectedTotal = phy_dam + elem_dam;
+
+        // [보우건] 타격마다 모션·속성치·육질·회심 여부가 다르므로 따로 계산해 (1발 대미지 × 발수)를 합산한다.
+        let hitCount = 1;
+        if (isBG) {
+            const bgData = getSelectedBowgunAmmoData();
+            const parts = bgData.parts || [{ ...bgData, label: '명중' }];
+            const hitResults = parts.map(p => {
+                const elemVal = p.elemVal || 0;
+                const partElem = elemVal > 0
+                    ? (isBowgunElemAmmo ? (total_atk / 100) * elemVal * elem_mult + elem_add : elemVal * elem_mult + elem_add)
+                    : 0;
+                const noCrit = Boolean(p.ignoreCrit);
+                // 상시 값(critMult)은 첫 타격의 회심 무시 여부와 상관없이 다시 구한다.
+                const critMult = noCrit || isZero ? 1 : (isNegative ? 0.75 : critBaseMult);
+                const critElemMult = noCrit || isZero || isNegative ? 1 : critElemBaseMult;
+
+                const phy = total_atk * physBaseMod * (p.phy_mv / 100) * (getPartPhysicalHitzone(p) / 100) * enrageMult;
+                const elem = (partElem / 10) * elemBaseMod * (elemVal > 0 ? 1 : 0) * (elem_hz / 100) * enrageMult;
+                const expPhy = phy * (1 + (critMult - 1) * critRate);
+                const expElem = elem * (1 + (critElemMult - 1) * critRate);
+                return {
+                    label: p.label, phy_mv: p.phy_mv, elemVal, hits: p.hits ?? 1,
+                    nonCrit: phy + elem,
+                    crit: phy * critMult + elem * critElemMult,
+                    expPhy, expElem, expected: expPhy + expElem
+                };
+            });
+            const sumHits = (key) => hitResults.reduce((sum, h) => sum + h[key] * h.hits, 0);
+            phy_dam = sumHits('expPhy');
+            elem_dam = sumHits('expElem');
+            expectedTotal = phy_dam + elem_dam;
+            nonCritTotal = sumHits('nonCrit');
+            critTotal = sumHits('crit');
+            hitCount = hitResults.reduce((sum, h) => sum + h.hits, 0);
+            renderBowgunDetailRows(hitResults);
+        }
+        if (getElement('expectedHitNote')) getElement('expectedHitNote').textContent = isBG ? `${hitCount}발 합계` : '';
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
         if (getElement('expectedPhysDamage')) getElement('expectedPhysDamage').textContent = phy_dam.toFixed(1);

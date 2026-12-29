@@ -474,11 +474,17 @@
                         </div>
                         <div class="sector-grid-row mh-header-row">
                             <div>타격</div>
-                            <div class="text-center">물리 모션</div>
-                            <div class="text-center">속성 / 배율</div>
-                            <div class="text-right">발사수</div>
+                            <div class="text-center">모션 / 속성</div>
+                            <div class="text-center">1발 기대값</div>
+                            <div class="text-right">소계</div>
                         </div>
-                        <div id="bgDetailRows" class="divide-y divide-mh-border/60 text-xs"></div>
+                        <div id="bgDetailRows" class="divide-y divide-mh-border/60 text-xs max-h-48 overflow-y-auto"></div>
+                        <div class="sector-grid-row px-2.5 py-1.5 border-t border-mh-border bg-mh-bg text-xs font-extrabold">
+                            <div class="text-mh-gold">합계</div>
+                            <div></div>
+                            <div id="bgDetailHitCount" class="text-center font-mono text-mh-muted">0발</div>
+                            <div id="bgDetailTotal" class="text-right font-mono text-slate-900">0.0</div>
+                        </div>
                     </section>
 
                     <section id="section_bowArrow" class="hidden sector-card">
@@ -557,6 +563,7 @@
 
                         <div class="bg-slate-50 border border-mh-border rounded-xl p-3.5 text-center mb-3">
                             <div id="expectedTotalDamage" class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">0.0</div>
+                            <div id="expectedHitNote" class="text-[10px] font-bold text-mh-muted"></div>
                             <div class="mt-1.5 flex items-center justify-center gap-3 text-xs font-semibold">
                                 <span class="text-red-600">물리 대미지 <strong id="expectedPhysDamage" class="text-red-700 font-mono">0.0</strong></span>
                                 <span class="text-mh-border">|</span>
