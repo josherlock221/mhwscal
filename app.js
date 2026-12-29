@@ -327,6 +327,7 @@ function updateSharpnessSelectStyle() {
             elemVal: m.elemVal,
             elemType: m.elemType || 'fire',
             hits: m.hits || 1,
+            hitsMax: m.hitsMax ?? null,
             ignorePhyHz: m.ignorePhyHz ?? true
         }));
     }
@@ -453,6 +454,7 @@ function updateSharpnessSelectStyle() {
             elem_mv: 0,
             glShellType: 'normal',
             glShellPower: 'normal',
+            glShellHits: 1,
             bgAmmoType: '',
             bgAmmoLevel: '',
             bgPierceHits: 1,
@@ -1454,6 +1456,7 @@ function updateSharpnessSelectStyle() {
                 elemType: String(r.elemtype || '').trim() || 'fire',
                 elemVal: parseCsvNumber(r.elemval, 0) ?? 0,
                 hits: parseCsvNumber(r.hits, 1) ?? 1,
+                hitsMax: parseCsvNumber(r.hitsmax, null) ?? null,
                 ignorePhyHz: r.ignorephyhz !== '' ? Boolean(parseCsvNumber(r.ignorephyhz, 1)) : true
             });
             count++;
@@ -2493,6 +2496,29 @@ if (!keep) applyWeaponPreset(false);
         return expected;
     }
 
+    function getShellHitsKey(shellType, shellPower, motionId) {
+        return `${shellType}|${shellPower}|${motionId}`;
+    }
+
+    // hits_max가 있는 포격만 조절 가능. 다른 모션을 고르면 CSV 기본값(hits)으로 되돌린다.
+    function resolveShellHits(motion) {
+        const base = motion.hits || 1;
+        const input = getElement('glShellHits');
+        if (!input || !motion.hitsMax) return base;
+        const key = getShellHitsKey(STATE.context.glShellType, STATE.context.glShellPower, motion.id);
+        if (input.dataset.key !== key) {
+            input.dataset.key = key;
+            input.value = base;
+        }
+        input.max = motion.hitsMax;
+        const hits = Math.round(sanitizeNumber(input.value, base, 1, motion.hitsMax));
+        if (input.value !== '') input.value = hits;
+        STATE.context.glShellHits = hits;
+        if (getElement('glHitsBase')) getElement('glHitsBase').textContent = `기본 ${base}`;
+        if (getElement('glHitsMax')) getElement('glHitsMax').textContent = `최대 ${motion.hitsMax}`;
+        return hits;
+    }
+
     function calculateDamage() {
         syncStateFromDOM();
 
@@ -2764,7 +2790,7 @@ if (!keep) applyWeaponPreset(false);
         }
         // [건랜스 포격] CSV 값은 1히트 기준이므로 히트 수만큼 합산한다.
         if (glShellMotion) {
-            const shellHits = glShellMotion.hits || 1;
+            const shellHits = resolveShellHits(glShellMotion);
             hitSummary = `1히트 ${expectedTotal.toFixed(1)} × ${shellHits}히트`;
             phy_dam *= shellHits;
             elem_dam *= shellHits;
@@ -2772,6 +2798,8 @@ if (!keep) applyWeaponPreset(false);
             nonCritTotal *= shellHits;
             critTotal *= shellHits;
         }
+        getElement('glHitsRow')?.classList.toggle('hidden', !glShellMotion?.hitsMax);
+        if (!glShellMotion?.hitsMax && getElement('glShellHits')) getElement('glShellHits').dataset.key = '';
         if (getElement('expectedHitNote')) {
             getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitSummary} 합계` : (glShellMotion ? hitSummary : '');
         }
@@ -2832,6 +2860,7 @@ if (!keep) applyWeaponPreset(false);
         { snap: 'elem_mv', sec: 'context', prop: 'elem_mv', dom: 'elem_mv', type: 'num', def: 0, min: 0, max: 10 },
         { snap: 'glShellType', sec: 'context', prop: 'glShellType', dom: 'glShellType', type: 'str', def: 'normal' },
         { snap: 'glShellPower', sec: 'context', prop: 'glShellPower', dom: 'glShellPower', type: 'str', def: 'normal' },
+        { snap: 'glShellHits', sec: 'context', prop: 'glShellHits', dom: 'glShellHits', type: 'num', def: 1, min: 1, max: 100 },
         { snap: 'bgAmmoType', sec: 'context', prop: 'bgAmmoType', dom: 'bgAmmoType', type: 'str', def: '' },
         { snap: 'bgAmmoLevel', sec: 'context', prop: 'bgAmmoLevel', dom: 'bgAmmoLevel', type: 'str', def: '' },
         { snap: 'bgPierceHits', sec: 'context', prop: 'bgPierceHits', dom: 'bgPierceHits', type: 'num', def: 1, min: 1, max: 30 },
@@ -2895,6 +2924,14 @@ for (let i = 0; i < 3; i++) {
 }
 
         populateMonsterSelect(snap.monsterName || '', snap.partName || '', snap.monsterState || '', Boolean(snap.hitzoneManualOverride));
+
+        // 저장된 발사 수가 기본값으로 덮이지 않게, 저장 당시의 모션에 묶어 둔다.
+        const shellHitsInput = getElement('glShellHits');
+        if (shellHitsInput) {
+            shellHitsInput.dataset.key = snap.glShellHits !== undefined
+                ? getShellHitsKey(snap.glShellType, snap.glShellPower, snap.motionPreset)
+                : '';
+        }
 
         renderAllSectors();
         calculateDamage();
