@@ -1414,7 +1414,8 @@ function updateSharpnessSelectStyle() {
                 atk_add: parseCsvNumber(r.atkadd, 0) ?? 0,
                 elem_mult: parseCsvNumber(r.elemmult, 1) ?? 1,
                 elem_dam_mult: parseCsvNumber(r.elemdammult, 1) ?? 1,
-                phy_dam_mult: parseCsvNumber(r.phydammult, 1) ?? 1
+                phy_dam_mult: parseCsvNumber(r.phydammult, 1) ?? 1,
+                ammoReq: parseCsvTokenList(r.ammoreq)
             });
         }
         return result;
@@ -2561,7 +2562,11 @@ if (!keep) applyWeaponPreset(false);
         const buffCfg = DB.weaponBuffs.weapons[wType];
         if (buffCfg) {
             const applyBuffCfg = (cfg, value, uptime, v1Id, v2Id) => {
-                const opt = cfg.options.find(o => o.value === value) || cfg.options[0];
+                const picked = cfg.options.find(o => o.value === value) || cfg.options[0];
+const ammo = String(STATE.context.bgAmmoType || '').replace(/_ammo$/, '');
+const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
+    ? { label: '탄종 미충족', atk_add: 0, atk_mult: 1, elem_mult: 1, phy_dam_mult: 1, elem_dam_mult: 1 }
+    : picked;
                 const up = uptime / 100;
                 atk_add += (opt.atk_add || 0) * up;
                 atk_mult *= 1 + ((opt.atk_mult || 1) - 1) * up;
