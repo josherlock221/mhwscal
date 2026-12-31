@@ -1,0 +1,13 @@
+﻿id,name,phy_mv,dmg_type,elem_val,ignore_crit,ignore_sharp
+ew_Blunt1,향주파[타] 1음,50,blunt,0,1,1
+ew_Blunt2,향주파[타] 2음,70,blunt,0,1,1
+ew_Blunt3,향주파[타] 3음,100,blunt,0,1,1
+ew_Slash1,향주파[참] 1음,50,slash,0,0,1
+ew_Slash2,향주파[참] 2음,70,slash,0,0,1
+ew_Slash3,향주파[참] 3음,100,slash,0,0,1
+ew_Element1,향주파[속성] 1음,45,blunt,600,1,1
+ew_Element2,향주파[속성] 2음,65,blunt,1000,1,1
+ew_Element3,향주파[속성] 3음,85,blunt,1400,1,1
+ew_Status1,향주파[상태이상] 1음,45,blunt,0,1,1
+ew_Status2,향주파[상태이상] 2음,65,blunt,0,1,1
+ew_Status3,향주파[상태이상] 3음,85,blunt,0,1,1
