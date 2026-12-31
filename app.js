@@ -490,7 +490,8 @@ function updateSharpnessSelectStyle() {
         glShell: { initialized: false, source: 'empty', count: 0, error: '' },
         ammo: { initialized: false, source: 'empty', count: 0, error: '' },
         arrow: { initialized: false, source: 'empty', count: 0, error: '' },
-        artian: { initialized: false, source: 'empty', count: 0, error: '' }
+        artian: { initialized: false, source: 'empty', count: 0, error: '' },
+        hhEcho: { initialized: false, source: 'empty', count: 0, error: '' }
     };
     
 
@@ -677,7 +678,8 @@ function updateSharpnessSelectStyle() {
         glShell: `${DATA_DIR}/gl_shell.csv`,
         ammo: `${DATA_DIR}/ammo.csv`,
         arrow: `${DATA_DIR}/arrow.csv`,
-        artian: `${DATA_DIR}/artian.csv`
+        artian: `${DATA_DIR}/artian.csv`,
+        hhEcho: `${DATA_DIR}/hh_echo_wave.csv`
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
@@ -689,7 +691,8 @@ function updateSharpnessSelectStyle() {
         { key: 'glShell', label: '건랜스포격', url: DATA_CSV_URLS.glShell, unit: '건', load: (f) => loadGlShellCsv(f) },
         { key: 'ammo', label: '탄종', url: DATA_CSV_URLS.ammo, unit: '건', load: (f) => loadAmmoCsv(f) },
         { key: 'arrow', label: '화살', url: DATA_CSV_URLS.arrow, unit: '건', load: (f) => loadArrowCsv(f) },
-        { key: 'artian', label: '아티어', url: DATA_CSV_URLS.artian, unit: '건', load: (f) => loadArtianCsv(f) }
+        { key: 'artian', label: '아티어', url: DATA_CSV_URLS.artian, unit: '건', load: (f) => loadArtianCsv(f) },
+        { key: 'hhEcho', label: '향주파', url: DATA_CSV_URLS.hhEcho, unit: '건', load: (f) => loadHhEchoCsv(f) }
     ];
     function updateDataSourceStatusUI() {
         const btn = getElement('dataSourceStatusBtn');
@@ -1625,6 +1628,37 @@ function updateSharpnessSelectStyle() {
         }, forceReload);
     }
 
+    let HH_ECHO_MOTIONS = [];
+
+    function parseHhEchoCsvText(csvText) {
+        const { keys, rows } = readCsv(csvText);
+        if (!keys.includes('id') || !keys.includes('phymv')) return [];
+        return rows.filter(r => String(r.id || '').trim()).map(r => ({
+            id: String(r.id).trim(),
+            type: 'HH',
+            name: String(r.name || '').trim() || String(r.id).trim(),
+            phy_mv: parseCsvNumber(r.phymv, 0) ?? 0,
+            elem_mv: 1,
+            elemVal: parseCsvNumber(r.elemval, 0) ?? 0,
+            dmgType: String(r.dmgtype || '').trim().toLowerCase() || 'blunt',
+            ignoreCrit: Boolean(parseCsvNumber(r.ignorecrit, 0)),
+            ignoreSharp: Boolean(parseCsvNumber(r.ignoresharp, 0)),
+            isEcho: true
+        }));
+    }
+
+    async function loadHhEchoCsv(forceReload = false) {
+        return loadSimpleCsv('hhEcho', DATA_CSV_URLS.hhEcho, parseHhEchoCsvText, (parsed) => {
+            if (parsed.length === 0) return null;
+            HH_ECHO_MOTIONS = parsed;
+            return parsed.length;
+        }, forceReload);
+    }
+
+    function getEchoMotion(wType, motionId) {
+        return wType === 'HH' ? (HH_ECHO_MOTIONS.find(m => m.id === motionId) || null) : null;
+    }
+
     let ARTIAN_DB = { focus: {}, reinforcements: [] };
 
     function parseArtianCsvText(csvText) {
@@ -1682,7 +1716,7 @@ function updateSharpnessSelectStyle() {
         try {
             const results = await Promise.all(CSV_REGISTRY.map(entry => entry.load(true)));
             const updatedMap = Object.fromEntries(CSV_REGISTRY.map((entry, idx) => [entry.key, results[idx]]));
-            const uiRefreshKeys = ['skills', 'weaponSkills', 'weaponMechanics', 'glShell', 'ammo', 'arrow'];
+            const uiRefreshKeys = ['skills', 'weaponSkills', 'weaponMechanics', 'glShell', 'ammo', 'arrow', 'hhEcho'];
             const needUiRefresh = uiRefreshKeys.some(k => updatedMap[k]);
             if (needUiRefresh) {
                 renderAllSectors();
@@ -1915,6 +1949,9 @@ function updateSharpnessSelectStyle() {
             const m = glMotions.find(x => x.id === getElement('motionPresetSelect')?.value);
             if (m?.elemType) elemKey = m.elemType;
         }
+
+        const echo = getEchoMotion(wType, getElement('motionPresetSelect')?.value);
+        if (echo) dmgType = echo.dmgType;
 
         const phyInput = getElement(MONSTER_DOM.physInput);
         const elemInput = getElement(MONSTER_DOM.elemInput);
@@ -2174,11 +2211,12 @@ if (!keep) applyWeaponPreset(false);
         } else {
             const mPresetEl = getElement('motionPresetSelect');
             if (mPresetEl) {
-                const mList = appState.gameDB.motions.filter(m => m.type === wType);
+                const mList = appState.gameDB.motions.filter(m => m.type === wType)
+                    .concat(wType === 'HH' ? HH_ECHO_MOTIONS : []);
                 const prevM = mPresetEl.value;
                 mPresetEl.innerHTML = `<option value="manual">직접 입력</option>` +
-                    mList.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv}% / 속성 ×${m.elem_mv})</option>`).join('');
-                mPresetEl.value = mList.some(m => m.id === prevM) ? prevM : (mList[0]?.id || 'manual');
+                    mList.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv}% / ${m.isEcho ? `속성치 ${m.elemVal}` : `속성 ×${m.elem_mv}`})</option>`).join('');
+                mPresetEl.value = mList.some(m => m.id === prevM) ? prevM : (mList.find(m => !m.isEcho)?.id || 'manual');
                 applyMotionPreset(false);
             }
         }
@@ -2210,14 +2248,14 @@ if (!keep) applyWeaponPreset(false);
             const glMotions = getGunlanceShellMotions(getElement('glShellType')?.value, getElement('glShellPower')?.value);
             m = glMotions.find(x => x.id === mId);
         } else {
-            m = appState.gameDB.motions.find(x => x.id === mId);
+            m = getEchoMotion(wType, mId) || appState.gameDB.motions.find(x => x.id === mId);
         }
         if (m) {
             if (getElement('phy_mv')) getElement('phy_mv').value = m.phy_mv;
             if (getElement('elem_mv')) getElement('elem_mv').value = m.elem_mv ?? 1.0;
         }
         syncMotionInputLock();
-        if (wType === 'GL') {
+        if (wType === 'GL' || wType === 'HH') {
             syncMonsterHitzoneIfSelected();
         }
         if (recalc) calculateDamage();
@@ -2535,10 +2573,12 @@ if (!keep) applyWeaponPreset(false);
             glShellMotion = glMotions.find(x => x.id === STATE.context.motionPreset) || null;
         }
 
+        const echoMotion = getEchoMotion(wType, STATE.context.motionPreset);
+
         const weapon_atk = STATE.weapon.weapon_atk;
         const weapon_elem = isBG
             ? (getSelectedBowgunAmmoData().elemVal || 0)
-            : (glShellMotion ? (glShellMotion.elemVal || 0) : STATE.weapon.weapon_elem);
+            : ((glShellMotion || echoMotion) ? ((glShellMotion || echoMotion).elemVal || 0) : STATE.weapon.weapon_elem);
         const weapon_aff = STATE.weapon.weapon_aff;
         const elemType = isBG
             ? (getSelectedBowgunAmmoData().forceElemType || STATE.weapon.elementType)
@@ -2656,7 +2696,7 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
         let phy_mv = STATE.context.phy_mv;
         let elem_mv = STATE.context.elem_mv;
         let ignorePhyHz = false;
-        let ignoreCrit = Boolean(glShellMotion);
+        let ignoreCrit = Boolean(glShellMotion) || Boolean(echoMotion?.ignoreCrit);
         if (isBG) {
             const bgData = getSelectedBowgunAmmoData();
             phy_mv = bgData.phy_mv;
@@ -2668,6 +2708,10 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
             phy_mv = bowData.phy_mv;
             elem_mv = bowData.elem_mv;
         } else {
+            if (echoMotion) {
+                phy_mv = echoMotion.phy_mv;
+                elem_mv = 1;
+            }
             if (glShellMotion) {
                 phy_mv = glShellMotion.phy_mv;
                 elem_mv = glShellMotion.elem_mv ?? 1.0;
@@ -2693,8 +2737,9 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
         if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent =
             `${isNegative ? '역회심' : '회심'} 보정 ×${effectiveCritMult.toFixed(2)}`;
 
-        const physBaseMod = phy_sharp_mult * phy_dam_mult;
-        const elemBaseMod = elem_sharp_mult * elem_dam_mult;
+        // [수렵피리 향주파] 식에 물리·속성 보정이 없고, ignore_sharp면 예리도도 적용하지 않는다.
+        const physBaseMod = echoMotion ? (echoMotion.ignoreSharp ? 1 : phy_sharp_mult) : phy_sharp_mult * phy_dam_mult;
+        const elemBaseMod = echoMotion ? (echoMotion.ignoreSharp ? 1 : elem_sharp_mult) : elem_sharp_mult * elem_dam_mult;
         const physExpectedMod = glShellMotion ? 1 : (physBaseMod * expectedCritMult);
         const elemExpectedMod = glShellMotion ? 1 : (elemBaseMod * expectedElemCritMult);
 
