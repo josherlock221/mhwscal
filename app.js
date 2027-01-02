@@ -3022,17 +3022,16 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
                     noCrit = true;
                     baseHits = r.hits ?? shell.hits ?? 1;
                     hitsMax = r.hitsMax ?? shell.hitsMax;
-                    motionText = `${shell.phy_mv}%`;
-                    elemText = `속성치 ${shell.elemVal}`;
+                    motionText = `${shell.phy_mv} / ${shell.elemVal}`;
                 } else if (r.phialId) {
                     const mv = CB_PHIAL_TABLE[r.phialId]?.[phialType] ?? 0;
                     noCrit = true;
                     if (phialType === 'element') {
                         elem = (total_elem / 10) * mv * shieldMult('elemPhialMult') * (elem_hz / 100) * enrageMult;
-                        motionText = `강속성 ×${mv}`;
+                        motionText = `- / ${mv}`;
                     } else {
                         phy = atk * mv * shieldMult('impactMult') * enrageMult;
-                        motionText = `유탄 ×${mv}`;
+                        motionText = `${mv} / -`;
                     }
                 } else {
                     const physMod = (r.ignoreSharp ? 1 : phy_sharp_mult) * phy_dam_mult;
@@ -3040,8 +3039,7 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
                     const hz = getPartPhysicalHitzone({ ignorePhyHz: r.ignorePhyHz, dmgType: r.dmgType || weaponDmgType });
                     phy = atk * physMod * (r.phy_mv / 100) * (hz / 100) * enrageMult;
                     elem = (total_elem / 10) * elemMod * r.elem_mv * (elem_hz / 100) * enrageMult;
-                    motionText = `${r.phy_mv}%`;
-                    elemText = `속성 ×${r.elem_mv}`;
+                    motionText = `${r.phy_mv} / ${r.elem_mv}`;
                 }
 
                 const critMult = noCrit || isZero ? 1 : (isNegative ? 0.75 : critBaseMult);
