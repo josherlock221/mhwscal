@@ -1,0 +1,21 @@
+﻿id,name,phial_type,phy_mv
+cb_pb_1,검 공격,impact,0.05
+cb_pb_1,검 공격,element,1.5
+cb_pb_2,검: 고압속성베기,impact,0.25
+cb_pb_2,검: 고압속성베기,element,4
+cb_pb_3,속성해방베기,impact,0.12
+cb_pb_3,속성해방베기,element,2.1
+cb_pb_4,속성해방베기 강화병,impact,0.14
+cb_pb_4,속성해방베기 강화병,element,2.4
+cb_pb_5,고출력 속성해방베기,impact,0.16
+cb_pb_5,고출력 속성해방베기,element,4.2
+cb_pb_6,고출력 속성해방베기 강화병,impact,0.2
+cb_pb_6,고출력 속성해방베기 강화병,element,6
+cb_pb_7,초고출력 속성해방베기,impact,0.28
+cb_pb_7,초고출력 속성해방베기,element,8.2
+cb_pb_8,초고출력 속성해방베기 강화병,impact,0.3
+cb_pb_8,초고출력 속성해방베기 강화병,element,11
+cb_pb_9,추격 초고출력 속성해방베기,impact,0.38
+cb_pb_9,추격 초고출력 속성해방베기,element,10
+cb_pb_10,추격 초고출력 속성해방베기 강화병,impact,0.45
+cb_pb_10,추격 초고출력 속성해방베기 강화병,element,14

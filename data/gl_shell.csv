@@ -1,4 +1,4 @@
-id,shell_type,shell_type_name,shell_power,shell_power_name,motion_name,phy_mv,elem_type,elem_val,hits,hits_max,ignore_phy_hz
+﻿id,shell_type,shell_type_name,shell_power,shell_power_name,motion_name,phy_mv,elem_type,elem_val,hits,hits_max,ignore_phy_hz
 GL_sh_1,normal,일반형,slightly_weak,조금 약함,포격,7,fire,60,1,,1
 GL_sh_2,normal,일반형,slightly_weak,조금 약함,모으기 포격,12.6,fire,60,6,6,1
 GL_sh_3,normal,일반형,slightly_weak,조금 약함,풀버스트,9.8,fire,60,6,6,1
