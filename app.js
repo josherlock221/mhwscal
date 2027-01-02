@@ -1775,7 +1775,7 @@ function updateSharpnessSelectStyle() {
         const echoes = wType === 'HH'
             ? HH_ECHO_MOTIONS.map(m => option(m.id, `${m.name} (물리 ${m.phy_mv}% / 속성치 ${m.elemVal})`))
             : [];
-        const html = option('manual', '직접 입력') + group('일반 모션', general) + group('포격', shells) + group('향주파', echoes);
+        const html = option('manual', '직접 입력') + general.join('') + group('포격', shells) + group('향주파', echoes);
         if (select.dataset.signature === html) return;
 
         const prev = select.value;
