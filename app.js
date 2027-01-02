@@ -2481,7 +2481,7 @@ if (!keep) applyWeaponPreset(false);
                 <div class="text-right font-mono leading-tight">
                     <div class="text-slate-900 font-bold">${(h.expected * h.hits).toFixed(1)}</div>
                     ${h.input
-                        ? `${h.input.isTotal ? `<span class="text-[10px] text-mh-muted">×${h.hits} · 총 </span>` : ''}<input type="number" min="0" max="${h.input.max}" value="${h.input.value}" onchange="onMotionHitsInput(${h.input.index}, this.value)" aria-label="${escapeHtml(h.label)} 횟수" class="w-12 bg-white border border-mh-border text-slate-700 rounded px-1 text-center text-[10px] font-bold">`
+                        ? `${h.input.isTotal ? `<span class="text-[10px] text-mh-muted">×${h.hits} · 총 </span>` : ''}<input type="number" min="0" max="${h.input.max}" value="${h.input.value}" onchange="onMotionHitsInput(${h.input.index}, this.value)" aria-label="${escapeHtml(h.label)} 횟수" class="w-16 bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center text-sm font-bold">`
                         : `<div class="text-[10px] text-mh-muted">×${h.hits}${prefix === 'motion' ? '히트' : '발'}</div>`}
                 </div>
             </div>
