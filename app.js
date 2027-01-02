@@ -361,13 +361,7 @@ function updateSharpnessSelectStyle() {
     function onGunlanceShellChange(recalc = true) {
         if (getElement('weaponType')?.value !== 'GL') return;
         const glMotions = syncGunlanceShellSelectors();
-        const motionSelect = getElement('motionPresetSelect');
-        if (motionSelect) {
-            const prevId = motionSelect.value;
-            motionSelect.innerHTML = `<option value="manual">직접 입력</option>` +
-                glMotions.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv} / 불 ${m.elemVal}${m.hits > 1 ? ` / ${m.hits}히트` : ''})</option>`).join('');
-            motionSelect.value = (prevId && (prevId === 'manual' || glMotions.some(m => m.id === prevId))) ? prevId : (glMotions[0]?.id || 'manual');
-        }
+        rebuildMotionSelect();
         applyMotionPreset(recalc);
     }
 
@@ -455,6 +449,8 @@ function updateSharpnessSelectStyle() {
             glShellType: 'normal',
             glShellPower: 'normal',
             glShellHits: 1,
+            motionHits: {},
+            motionHitsKey: '',
             bgAmmoType: '',
             bgAmmoLevel: '',
             bgPierceHits: 1,
@@ -491,7 +487,9 @@ function updateSharpnessSelectStyle() {
         ammo: { initialized: false, source: 'empty', count: 0, error: '' },
         arrow: { initialized: false, source: 'empty', count: 0, error: '' },
         artian: { initialized: false, source: 'empty', count: 0, error: '' },
-        hhEcho: { initialized: false, source: 'empty', count: 0, error: '' }
+        hhEcho: { initialized: false, source: 'empty', count: 0, error: '' },
+        motion: { initialized: false, source: 'empty', count: 0, error: '' },
+        cbPhial: { initialized: false, source: 'empty', count: 0, error: '' }
     };
     
 
@@ -679,7 +677,9 @@ function updateSharpnessSelectStyle() {
         ammo: `${DATA_DIR}/ammo.csv`,
         arrow: `${DATA_DIR}/arrow.csv`,
         artian: `${DATA_DIR}/artian.csv`,
-        hhEcho: `${DATA_DIR}/hh_echo_wave.csv`
+        hhEcho: `${DATA_DIR}/hh_echo_wave.csv`,
+        motion: `${DATA_DIR}/motion.csv`,
+        cbPhial: `${DATA_DIR}/cb_phial_burst.csv`
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
@@ -692,7 +692,9 @@ function updateSharpnessSelectStyle() {
         { key: 'ammo', label: '탄종', url: DATA_CSV_URLS.ammo, unit: '건', load: (f) => loadAmmoCsv(f) },
         { key: 'arrow', label: '화살', url: DATA_CSV_URLS.arrow, unit: '건', load: (f) => loadArrowCsv(f) },
         { key: 'artian', label: '아티어', url: DATA_CSV_URLS.artian, unit: '건', load: (f) => loadArtianCsv(f) },
-        { key: 'hhEcho', label: '향주파', url: DATA_CSV_URLS.hhEcho, unit: '건', load: (f) => loadHhEchoCsv(f) }
+        { key: 'hhEcho', label: '향주파', url: DATA_CSV_URLS.hhEcho, unit: '건', load: (f) => loadHhEchoCsv(f) },
+        { key: 'motion', label: '모션', url: DATA_CSV_URLS.motion, unit: '개', load: (f) => loadMotionCsv(f) },
+        { key: 'cbPhial', label: '병폭발', url: DATA_CSV_URLS.cbPhial, unit: '종', load: (f) => loadCbPhialCsv(f) }
     ];
     function updateDataSourceStatusUI() {
         const btn = getElement('dataSourceStatusBtn');
@@ -1418,7 +1420,9 @@ function updateSharpnessSelectStyle() {
                 elem_mult: parseCsvNumber(r.elemmult, 1) ?? 1,
                 elem_dam_mult: parseCsvNumber(r.elemdammult, 1) ?? 1,
                 phy_dam_mult: parseCsvNumber(r.phydammult, 1) ?? 1,
-                ammoReq: parseCsvTokenList(r.ammoreq)
+                ammoReq: parseCsvTokenList(r.ammoreq),
+                impactMult: parseCsvNumber(r.impactmult, 1) ?? 1,
+                elemPhialMult: parseCsvNumber(r.elemphialmult, 1) ?? 1
             });
         }
         return result;
@@ -1659,6 +1663,137 @@ function updateSharpnessSelectStyle() {
         return wType === 'HH' ? (HH_ECHO_MOTIONS.find(m => m.id === motionId) || null) : null;
     }
 
+    let MOTION_TABLE = {};   // 무기 코드 → [{ id, type, name, rows }]
+    let CB_PHIAL_TABLE = {}; // 폭발 id → { impact: mv, element: mv }
+
+    function parseMotionCsvText(csvText) {
+        const { keys, rows } = readCsv(csvText);
+        const table = {};
+        if (!keys.includes('weapon') || !keys.includes('id')) return table;
+        const flag = (v) => Boolean(parseCsvNumber(v, 0));
+        const byKey = new Map();
+        for (const r of rows) {
+            const type = normalizeWeaponCode(r.weapon);
+            const id = String(r.id || '').trim();
+            if (!type || !id) continue;
+            let motion = byKey.get(`${type}|${id}`);
+            if (!motion) {
+                motion = { id, type, name: String(r.name || '').trim() || id, rows: [] };
+                byKey.set(`${type}|${id}`, motion);
+                (table[type] = table[type] || []).push(motion);
+            }
+            motion.rows.push({
+                index: motion.rows.length,
+                order: parseCsvNumber(r.partorder, 0) ?? 0,
+                label: String(r.partlabel || '').trim(),
+                dmgType: String(r.dmgtype || '').trim().toLowerCase(),
+                phy_mv: parseCsvNumber(r.phymv, 0) ?? 0,
+                elem_mv: parseCsvNumber(r.elemmv, 0) ?? 0,
+                hits: parseCsvNumber(r.hits, null) ?? null,
+                hitsMax: parseCsvNumber(r.hitsmax, null) ?? null,
+                hitMults: String(r.hitmults || '').split('|').map(v => parseCsvNumber(v, null)).filter(v => v !== null && v !== undefined),
+                cond: String(r.cond || '').split('|').map(v => v.trim()).filter(Boolean),
+                ignoreCrit: flag(r.ignorecrit),
+                ignoreSharp: flag(r.ignoresharp),
+                ignorePhyHz: flag(r.ignorephyhz),
+                atkMult: parseCsvNumber(r.atkmult, 1) ?? 1,
+                shellId: String(r.shellid || '').trim(),
+                phialId: String(r.phialid || '').trim()
+            });
+        }
+        return table;
+    }
+
+    async function loadMotionCsv(forceReload = false) {
+        return loadSimpleCsv('motion', DATA_CSV_URLS.motion, parseMotionCsvText, (parsed) => {
+            const count = Object.values(parsed).reduce((sum, list) => sum + list.length, 0);
+            if (count === 0) return null;
+            MOTION_TABLE = parsed;
+            return count;
+        }, forceReload);
+    }
+
+    function parseCbPhialCsvText(csvText) {
+        const { keys, rows } = readCsv(csvText);
+        const table = {};
+        if (!keys.includes('id') || !keys.includes('phialtype')) return table;
+        for (const r of rows) {
+            const id = String(r.id || '').trim();
+            const type = String(r.phialtype || '').trim().toLowerCase();
+            if (!id || !type) continue;
+            (table[id] = table[id] || {})[type] = parseCsvNumber(r.phymv, 0) ?? 0;
+        }
+        return table;
+    }
+
+    async function loadCbPhialCsv(forceReload = false) {
+        return loadSimpleCsv('cbPhial', DATA_CSV_URLS.cbPhial, parseCbPhialCsvText, (parsed) => {
+            if (Object.keys(parsed).length === 0) return null;
+            CB_PHIAL_TABLE = parsed;
+            return Object.keys(parsed).length;
+        }, forceReload);
+    }
+
+    // ---------- 모션 목록 ----------
+    function getSelectedBuffValues(wType) {
+        const cfg = DB.weaponBuffs.weapons[wType];
+        if (!cfg) return [];
+        const values = [getElement('weaponBuffActive')?.value];
+        if (cfg.extraGroups?.length) values.push(getElement('weaponBuffActive2')?.value);
+        return values.filter(Boolean);
+    }
+
+    function getActiveMotionRows(motion, wType) {
+        const values = getSelectedBuffValues(wType);
+        return motion.rows.filter(r => r.cond.length === 0 || r.cond.some(c => values.includes(c)));
+    }
+
+    function getCsvMotion(wType, motionId) {
+        return (MOTION_TABLE[wType] || []).find(m => m.id === motionId) || null;
+    }
+
+    // 단순 모션(타격 1개, 조절 없음)은 표 없이 모션 배율 칸으로 보여준다.
+    function isSimpleMotion(rows) {
+        const r = rows[0];
+        return rows.length === 1 && !r.shellId && !r.phialId && r.hitMults.length === 0 && !r.hitsMax;
+    }
+
+    // 강화 상태(cond)나 포격 타입이 바뀌면 모션 목록을 다시 만든다.
+    function rebuildMotionSelect() {
+        const select = getElement('motionPresetSelect');
+        const wType = getElement('weaponType')?.value;
+        if (!select || !wType || wType === 'LBG' || wType === 'HBG' || wType === 'BOW') return;
+        const option = (id, text) => `<option value="${escapeHtml(id)}">${escapeHtml(text)}</option>`;
+        const group = (label, list) => list.length ? `<optgroup label="${label}">${list.join('')}</optgroup>` : '';
+
+        const general = (MOTION_TABLE[wType] || []).filter(m => getActiveMotionRows(m, wType).length > 0)
+            .map(m => option(m.id, m.name));
+        const shells = wType === 'GL'
+            ? getGunlanceShellMotions(getElement('glShellType')?.value, getElement('glShellPower')?.value)
+                .map(m => option(m.id, `${m.name} (물리 ${m.phy_mv} / 불 ${m.elemVal}${m.hits > 1 ? ` / ${m.hits}히트` : ''})`))
+            : [];
+        const echoes = wType === 'HH'
+            ? HH_ECHO_MOTIONS.map(m => option(m.id, `${m.name} (물리 ${m.phy_mv}% / 속성치 ${m.elemVal})`))
+            : [];
+        const html = option('manual', '직접 입력') + group('일반 모션', general) + group('포격', shells) + group('향주파', echoes);
+        if (select.dataset.signature === html) return;
+
+        const prev = select.value;
+        select.innerHTML = html;
+        select.dataset.signature = html;
+        const ids = [...select.options].map(o => o.value);
+        const first = (MOTION_TABLE[wType] || []).find(m => ids.includes(m.id))?.id || 'manual';
+        select.value = ids.includes(prev) ? prev : first;
+        if (select.value !== prev) applyMotionPreset(false);
+    }
+
+    function onMotionHitsInput(index, value) {
+        const hits = Number(value);
+        if (value === '' || !Number.isFinite(hits)) delete STATE.context.motionHits[index];
+        else STATE.context.motionHits[index] = Math.max(0, Math.round(hits));
+        calculateDamage();
+    }
+
     let ARTIAN_DB = { focus: {}, reinforcements: [] };
 
     function parseArtianCsvText(csvText) {
@@ -1716,7 +1851,7 @@ function updateSharpnessSelectStyle() {
         try {
             const results = await Promise.all(CSV_REGISTRY.map(entry => entry.load(true)));
             const updatedMap = Object.fromEntries(CSV_REGISTRY.map((entry, idx) => [entry.key, results[idx]]));
-            const uiRefreshKeys = ['skills', 'weaponSkills', 'weaponMechanics', 'glShell', 'ammo', 'arrow', 'hhEcho'];
+            const uiRefreshKeys = ['skills', 'weaponSkills', 'weaponMechanics', 'glShell', 'ammo', 'arrow', 'hhEcho', 'motion', 'cbPhial'];
             const needUiRefresh = uiRefreshKeys.some(k => updatedMap[k]);
             if (needUiRefresh) {
                 renderAllSectors();
@@ -1952,6 +2087,8 @@ function updateSharpnessSelectStyle() {
 
         const echo = getEchoMotion(wType, getElement('motionPresetSelect')?.value);
         if (echo) dmgType = echo.dmgType;
+        const csvMotion = getCsvMotion(wType, getElement('motionPresetSelect')?.value);
+        if (csvMotion) dmgType = getActiveMotionRows(csvMotion, wType)[0]?.dmgType || dmgType;
 
         const phyInput = getElement(MONSTER_DOM.physInput);
         const elemInput = getElement(MONSTER_DOM.elemInput);
@@ -2209,16 +2346,8 @@ if (!keep) applyWeaponPreset(false);
         } else if (isBow) {
             syncBowArrowSelectors();
         } else {
-            const mPresetEl = getElement('motionPresetSelect');
-            if (mPresetEl) {
-                const mList = appState.gameDB.motions.filter(m => m.type === wType)
-                    .concat(wType === 'HH' ? HH_ECHO_MOTIONS : []);
-                const prevM = mPresetEl.value;
-                mPresetEl.innerHTML = `<option value="manual">직접 입력</option>` +
-                    mList.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv}% / ${m.isEcho ? `속성치 ${m.elemVal}` : `속성 ×${m.elem_mv}`})</option>`).join('');
-                mPresetEl.value = mList.some(m => m.id === prevM) ? prevM : (mList.find(m => !m.isEcho)?.id || 'manual');
-                applyMotionPreset(false);
-            }
+            rebuildMotionSelect();
+            applyMotionPreset(false);
         }
     }
 
@@ -2248,16 +2377,16 @@ if (!keep) applyWeaponPreset(false);
             const glMotions = getGunlanceShellMotions(getElement('glShellType')?.value, getElement('glShellPower')?.value);
             m = glMotions.find(x => x.id === mId);
         } else {
-            m = getEchoMotion(wType, mId) || appState.gameDB.motions.find(x => x.id === mId);
+            const csvMotion = getCsvMotion(wType, mId);
+            const firstRow = csvMotion ? getActiveMotionRows(csvMotion, wType)[0] : null;
+            m = getEchoMotion(wType, mId) || firstRow;
         }
         if (m) {
             if (getElement('phy_mv')) getElement('phy_mv').value = m.phy_mv;
             if (getElement('elem_mv')) getElement('elem_mv').value = m.elem_mv ?? 1.0;
         }
         syncMotionInputLock();
-        if (wType === 'GL' || wType === 'HH') {
-            syncMonsterHitzoneIfSelected();
-        }
+        syncMonsterHitzoneIfSelected();
         if (recalc) calculateDamage();
     }
 
@@ -2351,15 +2480,19 @@ if (!keep) applyWeaponPreset(false);
                 <div class="text-center font-mono text-slate-800 font-bold">${h.expected.toFixed(1)}</div>
                 <div class="text-right font-mono leading-tight">
                     <div class="text-slate-900 font-bold">${(h.expected * h.hits).toFixed(1)}</div>
-                    <div class="text-[10px] text-mh-muted">×${h.hits}발</div>
+                    ${h.input
+                        ? `${h.input.isTotal ? `<span class="text-[10px] text-mh-muted">×${h.hits} · 총 </span>` : ''}<input type="number" min="0" max="${h.input.max}" value="${h.input.value}" onchange="onMotionHitsInput(${h.input.index}, this.value)" aria-label="${escapeHtml(h.label)} 횟수" class="w-12 bg-white border border-mh-border text-slate-700 rounded px-1 text-center text-[10px] font-bold">`
+                        : `<div class="text-[10px] text-mh-muted">×${h.hits}${prefix === 'motion' ? '히트' : '발'}</div>`}
                 </div>
             </div>
         `).join('');
         const totalEl = getElement(`${prefix}DetailTotal`);
         if (totalEl) totalEl.textContent = hitResults.reduce((sum, h) => sum + h.expected * h.hits, 0).toFixed(1);
         const countEl = getElement(`${prefix}DetailHitCount`);
-        if (countEl) countEl.textContent = formatHitSummary(hitResults);
-        {
+        if (countEl) countEl.textContent = prefix === 'motion'
+            ? `${hitResults.reduce((sum, h) => sum + h.hits, 0)}히트`
+            : formatHitSummary(hitResults);
+        if (prefix !== 'motion') {
             const isPierce = hitResults.some(h => h.segments);
             const titles = isPierce ? ['히트', '배율', '1히트', '소계'] : ['타격', '모션 / 속성', '1발 기대값', '소계'];
             titles.forEach((title, i) => {
@@ -2559,6 +2692,7 @@ if (!keep) applyWeaponPreset(false);
     }
 
     function calculateDamage() {
+        rebuildMotionSelect();
         syncStateFromDOM();
 
         const wType = STATE.weapon.type;
@@ -2838,6 +2972,124 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
                 if (getElement('bgPierceNote')) getElement('bgPierceNote').textContent = maxHits ? `최대 ${maxHits}타` : '1발당';
             }
         }
+        const csvMotion = (isBG || isBow) ? null : getCsvMotion(wType, STATE.context.motionPreset);
+        const isManual = !isBG && !isBow && STATE.context.motionPreset === 'manual';
+
+        // 직접 입력: 발사·히트 수만큼 합산
+        if (isManual) {
+            const manualHits = resolveShellHits({ id: 'manual', hits: 1, hitsMax: 100 });
+            if (manualHits > 1) hitSummary = `1히트 ${expectedTotal.toFixed(1)} × ${manualHits}히트`;
+            phy_dam *= manualHits;
+            elem_dam *= manualHits;
+            expectedTotal *= manualHits;
+            nonCritTotal *= manualHits;
+            critTotal *= manualHits;
+        }
+
+        // [motion.csv] 타격마다 따로 계산해 합산한다.
+        const simpleRows = csvMotion ? getActiveMotionRows(csvMotion, wType) : [];
+        const showDetail = simpleRows.length > 0 && !isSimpleMotion(simpleRows);
+        if (csvMotion) {
+            const hitsKey = `${wType}|${csvMotion.id}`;
+            if (STATE.context.motionHitsKey !== hitsKey) {
+                STATE.context.motionHitsKey = hitsKey;
+                STATE.context.motionHits = {};
+            }
+            const shells = getGunlanceShellMotions(STATE.context.glShellType, STATE.context.glShellPower);
+            const phialType = STATE.weaponBuff.value;
+            // 방패: 속성 강화 (병폭발 전용 보정 = 공통 보정 × 병 종류별 보정)
+            const shield = buffCfg?.extraGroups?.[0]?.options.find(o => o.value === STATE.weaponBuff.value2);
+            const shieldMult = (key) => shield
+                ? 1 + ((shield.phy_dam_mult || 1) * (shield[key] || 1) - 1) * (STATE.weaponBuff.uptime2 / 100)
+                : 1;
+            const weaponDmgType = getWeaponPhysicalDamageType(wType);
+            const monsterHz = getSelectedMonsterEntry()?.parts?.[STATE.context.partName]?.[STATE.context.monsterState];
+            const elemFrom = (val) => val > 0 ? val * elem_mult + elem_add : 0;
+
+            const hitResults = [];
+            simpleRows.forEach(r => {
+                let phy = 0, elem = 0, noCrit = r.ignoreCrit, baseHits = r.hits ?? 1, hitsMax = r.hitsMax;
+                let motionText = '', elemText = '';
+                const atk = total_atk * r.atkMult;
+
+                if (r.shellId) {
+                    const shell = shells.find(x => x.id === r.shellId);
+                    if (!shell) return;
+                    const shellHz = (monsterHz && !STATE.context.hitzoneManualOverride)
+                        ? sanitizeNumber(monsterHz[shell.elemType], 0, 0, 200) : elem_hz;
+                    phy = atk * (shell.phy_mv / 100) * enrageMult;
+                    elem = (elemFrom(shell.elemVal) / 10) * (shellHz / 100) * enrageMult;
+                    noCrit = true;
+                    baseHits = r.hits ?? shell.hits ?? 1;
+                    hitsMax = r.hitsMax ?? shell.hitsMax;
+                    motionText = `${shell.phy_mv}%`;
+                    elemText = `속성치 ${shell.elemVal}`;
+                } else if (r.phialId) {
+                    const mv = CB_PHIAL_TABLE[r.phialId]?.[phialType] ?? 0;
+                    noCrit = true;
+                    if (phialType === 'element') {
+                        elem = (total_elem / 10) * mv * shieldMult('elemPhialMult') * (elem_hz / 100) * enrageMult;
+                        motionText = `강속성 ×${mv}`;
+                    } else {
+                        phy = atk * mv * shieldMult('impactMult') * enrageMult;
+                        motionText = `유탄 ×${mv}`;
+                    }
+                } else {
+                    const physMod = (r.ignoreSharp ? 1 : phy_sharp_mult) * phy_dam_mult;
+                    const elemMod = (r.ignoreSharp ? 1 : elem_sharp_mult) * elem_dam_mult;
+                    const hz = getPartPhysicalHitzone({ ignorePhyHz: r.ignorePhyHz, dmgType: r.dmgType || weaponDmgType });
+                    phy = atk * physMod * (r.phy_mv / 100) * (hz / 100) * enrageMult;
+                    elem = (total_elem / 10) * elemMod * r.elem_mv * (elem_hz / 100) * enrageMult;
+                    motionText = `${r.phy_mv}%`;
+                    elemText = `속성 ×${r.elem_mv}`;
+                }
+
+                const critMult = noCrit || isZero ? 1 : (isNegative ? 0.75 : critBaseMult);
+                const critElemMult = noCrit || isZero || isNegative ? 1 : critElemBaseMult;
+                const hits = hitsMax ? Math.min(hitsMax, STATE.context.motionHits[r.index] ?? baseHits) : baseHits;
+                const make = (phyMult) => {
+                    const p = phy * phyMult;
+                    const expPhy = p * (1 + (critMult - 1) * critRate);
+                    const expElem = elem * (1 + (critElemMult - 1) * critRate);
+                    return { expPhy, expElem, expected: expPhy + expElem, nonCrit: p + elem, crit: p * critMult + elem * critElemMult };
+                };
+                const label = r.label || (r.order ? `${r.order}타` : '명중');
+                const input = hitsMax ? { index: r.index, max: hitsMax, value: hits } : null;
+
+                if (r.hitMults.length && hits > 0) {
+                    // 히트가 쌓일수록 달라지는 배율(물리): 같은 배율끼리 묶어서 표시
+                    const groups = [];
+                    for (let i = 0; i < hits; i++) {
+                        const mult = r.hitMults[Math.min(i, r.hitMults.length - 1)];
+                        const last = groups[groups.length - 1];
+                        if (last && last.mult === mult) last.hits++;
+                        else groups.push({ mult, hits: 1, from: i + 1 });
+                    }
+                    groups.forEach((g, i) => hitResults.push({
+                        ...make(g.mult), hits: g.hits,
+                        label: `${label} · ${g.hits > 1 ? `${g.from}~${g.from + g.hits - 1}` : g.from}히트`,
+                        motionText, elemText: `물리 ×${g.mult}`, input: i === 0 && input ? { ...input, isTotal: true } : null
+                    }));
+                } else {
+                    hitResults.push({ ...make(1), hits, label, motionText, elemText, input });
+                }
+            });
+
+            const sumHits = (key) => hitResults.reduce((sum, h) => sum + h[key] * h.hits, 0);
+            phy_dam = sumHits('expPhy');
+            elem_dam = sumHits('expElem');
+            expectedTotal = phy_dam + elem_dam;
+            nonCritTotal = sumHits('nonCrit');
+            critTotal = sumHits('crit');
+            const totalHits = hitResults.reduce((sum, h) => sum + h.hits, 0);
+            hitSummary = showDetail || totalHits !== 1
+                ? (showDetail ? `${totalHits}히트 합계` : `1히트 ${(expectedTotal / totalHits).toFixed(1)} × ${totalHits}히트`)
+                : '';
+            if (showDetail) renderHitRows('motion', hitResults);
+        }
+        getElement('section_motionDetail')?.classList.toggle('hidden', !showDetail);
+        ['phy_mv', 'elem_mv'].forEach(id => getElement(id)?.closest('.sector-grid-row')?.classList.toggle('hidden', showDetail));
+
         // [건랜스 포격] CSV 값은 1히트 기준이므로 히트 수만큼 합산한다.
         if (glShellMotion) {
             const shellHits = resolveShellHits(glShellMotion);
@@ -2848,10 +3100,11 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
             nonCritTotal *= shellHits;
             critTotal *= shellHits;
         }
-        getElement('glHitsRow')?.classList.toggle('hidden', !glShellMotion?.hitsMax);
-        if (!glShellMotion?.hitsMax && getElement('glShellHits')) getElement('glShellHits').dataset.key = '';
+        const showHitsRow = Boolean(glShellMotion?.hitsMax) || isManual;
+        getElement('glHitsRow')?.classList.toggle('hidden', !showHitsRow);
+        if (!showHitsRow && getElement('glShellHits')) getElement('glShellHits').dataset.key = '';
         if (getElement('expectedHitNote')) {
-            getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitSummary} 합계` : (glShellMotion ? hitSummary : '');
+            getElement('expectedHitNote').textContent = (isBG || isBow) ? `${hitSummary} 합계` : hitSummary;
         }
 
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
@@ -2930,6 +3183,7 @@ const opt = picked.ammoReq && !picked.ammoReq.includes(ammo)
         snap.monsterState = STATE.context.monsterState;
         snap.hitzoneManualOverride = STATE.context.hitzoneManualOverride;
         snap.skills = cloneData(STATE.skills);
+        snap.motionHits = { ...STATE.context.motionHits };
         snap.result = appState.lastCalculatedResult ? { ...appState.lastCalculatedResult } : null;
         return snap;
     }
@@ -2982,6 +3236,12 @@ for (let i = 0; i < 3; i++) {
                 ? getShellHitsKey(snap.glShellType, snap.glShellPower, snap.motionPreset)
                 : '';
         }
+
+        STATE.context.motionHits = {};
+        Object.entries(snap.motionHits || {}).forEach(([k, v]) => {
+            STATE.context.motionHits[k] = Math.max(0, Math.round(sanitizeNumber(v, 0, 0, 100)));
+        });
+        STATE.context.motionHitsKey = `${wType}|${snap.motionPreset}`;
 
         renderAllSectors();
         calculateDamage();
@@ -3476,7 +3736,7 @@ for (let i = 0; i < 3; i++) {
         saveSnapshot, loadSnapshot, clearSnapshots,
         openShareModal, closeShareModal, copyShareField, importBuildFromJsonInput,
         openSavePresetModal, closeSavePresetModal, confirmSavePreset,
-        applySettingPresetById, deleteSettingPreset,
+        applySettingPresetById, deleteSettingPreset, onMotionHitsInput,
         initArtianSelectors, onArtianReinforceTypeChange, updateArtianPreview, resetArtianConfig, applyArtianToCalculator, saveArtianAsWeaponPreset
     });
 })()
